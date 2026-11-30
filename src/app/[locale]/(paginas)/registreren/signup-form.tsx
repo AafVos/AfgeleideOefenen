@@ -10,6 +10,7 @@ import { ErrorBanner } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
 import { hrefMetOefenpad } from '@/lib/auth/oefenpad'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 import type { Herkomst } from '@/lib/herkomst'
 import { haalOnthoudenHerkomst } from '@/lib/herkomst-sessie'
 import { meldMeting } from '@/lib/meten/melden'
@@ -246,7 +247,7 @@ function Field({
         autoComplete={autoComplete}
         required={required}
         defaultValue={defaultValue}
-        minLength={type === 'password' ? 8 : undefined}
+        minLength={type === 'password' ? MIN_WACHTWOORD_LENGTE : undefined}
         className="w-full rounded-md border border-border bg-surface px-3 py-2 text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
       />
       {hint && <span className="mt-1 block text-xs text-text-muted">{hint}</span>}
@@ -282,7 +283,7 @@ function PasswordField({
           type={showPassword ? 'text' : 'password'}
           autoComplete={autoComplete}
           required={required}
-          minLength={8}
+          minLength={MIN_WACHTWOORD_LENGTE}
           className="w-full rounded-md border border-border bg-surface px-3 py-2 text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
         <button
