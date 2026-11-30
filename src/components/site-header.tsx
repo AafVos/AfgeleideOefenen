@@ -7,18 +7,13 @@ import {
   getCurrentUser,
 } from '@/lib/supabase/request-cache'
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
-import { hoofdstukCode } from '@/lib/hoofdstuk-code'
+import { hoofdstukCode, stripChapterCode } from '@/lib/hoofdstuk-code'
 import { BeheerderMeting } from './beheerder-meting'
 import { MobileNav } from './mobile-nav'
 import { NavDropdown } from './nav-dropdown'
 import { PubliekeKop } from './publieke-kop'
 import { UserMenu } from './user-menu'
 import { WelcomeTour } from './welcome-tour'
-
-/** "H2 — De afgeleide functie" → "De afgeleide functie" (code staat al in de badge) */
-function stripChapterCode(title: string): string {
-  return title.replace(/^H\d+\s*[—–-]\s*/, '')
-}
 
 function IconPencil() {
   return (
