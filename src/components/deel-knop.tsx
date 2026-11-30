@@ -8,16 +8,21 @@ import { deelLink } from '@/lib/deel-link'
 export function DeelKnop({
   compact = false,
   variant = 'knop',
+  href,
+  label = 'Stuur naar een klasgenoot',
 }: {
   compact?: boolean
   /** 'tekstlink' voor naast andere secundaire acties, zodat delen niet als een knop meetelt. */
   variant?: 'knop' | 'tekstlink'
+  /** Deel dit pad in plaats van de huidige pagina, bijvoorbeeld een proberen-link na het oefenen. */
+  href?: string
+  label?: string
 }) {
   const [melding, setMelding] = useState<string | null>(null)
 
   async function deel() {
     const link = `${window.location.origin}${deelLink(
-      `${window.location.pathname}${window.location.search}`,
+      href ?? `${window.location.pathname}${window.location.search}`,
     )}`
     const titel = document.title
 
@@ -54,7 +59,7 @@ export function DeelKnop({
               : 'inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm text-text hover:bg-surface-2'
         }
       >
-        Stuur naar een klasgenoot
+        {label}
       </button>
       {melding && <p className="max-w-md break-all text-sm text-text-muted">{melding}</p>}
     </div>

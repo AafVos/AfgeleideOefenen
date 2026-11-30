@@ -77,6 +77,7 @@ export function StudyCard({
   nextHref,
   questionNumber,
   clusterName,
+  shareHref,
   video,
   onAnswered,
   onVolgende,
@@ -87,6 +88,8 @@ export function StudyCard({
   questionNumber?: number
   /** Naam van de soort som, zoals die al op de site staat. */
   clusterName?: string
+  /** Proberen-pad met dezelfde soort som, voor de deelknop na een goed antwoord (AFG-944). */
+  shareHref?: string
   /** Uitlegvideo over dit onderwerp, als die er is. */
   video?: UitlegVideo | null
   onAnswered?: (questionId: string, isCorrect: boolean) => void
@@ -502,7 +505,11 @@ export function StudyCard({
             </div>
             {justMastered && (
               <div className="mt-3">
-                <DeelKnop compact />
+                <DeelKnop
+                  compact
+                  href={shareHref}
+                  label={shareHref ? 'Stuur een proefsom naar een klasgenoot' : undefined}
+                />
               </div>
             )}
           </div>
