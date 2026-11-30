@@ -6,6 +6,7 @@ import { getLocale } from 'next-intl/server'
 
 import { bestemmingNaBevestigen } from '@/lib/auth/bestemming'
 import { bevestigingsRedirect } from '@/lib/auth/bevestigingslink'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 import { leesHerkomst } from '@/lib/herkomst'
 import { createClient } from '@/lib/supabase/server'
 import { zetGekozenGebruikersnaam } from '@/lib/supabase/gebruikersnaam'
@@ -42,7 +43,7 @@ export async function signupAction(
     return { errorKey: 'errorMissingFields', noticeKey: null, values }
   }
 
-  if (password.length < 8) {
+  if (password.length < MIN_WACHTWOORD_LENGTE) {
     return { errorKey: 'errorPasswordTooShort', noticeKey: null, values }
   }
 

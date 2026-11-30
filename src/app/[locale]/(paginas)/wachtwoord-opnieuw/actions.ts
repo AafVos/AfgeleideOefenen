@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 
 import { bestemmingNaInloggen } from '@/lib/auth/bestemming'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 import { createClient } from '@/lib/supabase/server'
 
 /** Sleutels uit de `NewPassword`-teksten; het formulier vertaalt ze. */
@@ -16,7 +17,7 @@ export async function newPasswordAction(
   formData: FormData,
 ): Promise<NewPasswordState> {
   const password = (formData.get('password') ?? '').toString()
-  if (!password || password.length < 8) {
+  if (!password || password.length < MIN_WACHTWOORD_LENGTE) {
     return { errorKey: 'errorPasswordTooShort' }
   }
 

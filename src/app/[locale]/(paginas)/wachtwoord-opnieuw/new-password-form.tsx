@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 
 import { ErrorBanner } from '@/components/ui'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 
 import { newPasswordAction, type NewPasswordState } from './actions'
 
@@ -26,7 +27,7 @@ export function NewPasswordForm({ oefenpad = null }: { oefenpad?: string | null 
             name="password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
-            minLength={8}
+            minLength={MIN_WACHTWOORD_LENGTE}
             required
             className="w-full rounded-md border border-border bg-surface px-3 py-2 text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
