@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 
 const db = vi.hoisted(() => ({
   profielFout: null as { code: string; message: string } | null,
@@ -72,7 +73,9 @@ describe('updatePasswordAction', () => {
       formulier({ password: 'geheim12', passwordConfirm: 'geheim12' }),
     )
 
-    expect(result.error).toBe('Kies een sterker wachtwoord (minstens 8 tekens).')
+    expect(result.error).toBe(
+      `Kies een sterker wachtwoord (minstens ${MIN_WACHTWOORD_LENGTE} tekens).`,
+    )
     expect(result.error).not.toMatch(/Password/)
     expect(vi.mocked(console.error).mock.calls.flat().join(' ')).toContain(
       'Password should be at least 8 characters',
