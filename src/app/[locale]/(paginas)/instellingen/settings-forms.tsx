@@ -145,7 +145,9 @@ export function PasswordForm() {
           minLength={MIN_WACHTWOORD_LENGTE}
           className={inputClass}
         />
-        <span className="mt-1 block text-xs text-text-muted">{t('passwordHint')}</span>
+        <span className="mt-1 block text-xs text-text-muted">
+          {t('passwordHint', { min: MIN_WACHTWOORD_LENGTE })}
+        </span>
       </label>
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-text">

@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
+
 import {
   WEGWERP_WACHTWOORD,
   geefAntwoord,
@@ -375,8 +377,10 @@ test('een te kort wachtwoord komt er niet doorheen', async ({ page }) => {
   await page.locator('input[name="passwordConfirm"]').fill('kort')
 
   // Zoals een leerling het meemaakt: de browser laat het formulier niet eens
-  // weg, want de velden eisen acht tekens.
-  await expect(page.getByText('Minstens 8 tekens.').first()).toBeVisible()
+  // weg, want de velden eisen genoeg tekens.
+  await expect(
+    page.getByText(`Minstens ${MIN_WACHTWOORD_LENGTE} tekens.`).first(),
+  ).toBeVisible()
   const teKort = await page
     .locator('input[name="password"]')
     .evaluate((veld: HTMLInputElement) => veld.validity.tooShort)
@@ -386,7 +390,9 @@ test('een te kort wachtwoord komt er niet doorheen', async ({ page }) => {
   // vangt een te kort wachtwoord dus zelf op, in het Nederlands.
   await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(
-    page.getByText('Je wachtwoord moet minstens 8 tekens lang zijn.'),
+    page.getByText(
+      `Je wachtwoord moet minstens ${MIN_WACHTWOORD_LENGTE} tekens lang zijn.`,
+    ),
   ).toBeVisible()
 
   // Er is dus geen account aangemaakt en er is geen mail de deur uit.

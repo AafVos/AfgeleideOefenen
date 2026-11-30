@@ -19,7 +19,9 @@ export function NewPasswordForm({ oefenpad = null }: { oefenpad?: string | null 
   return (
     <form action={action} className="space-y-5">
       {oefenpad ? <input type="hidden" name="naar" defaultValue={oefenpad} /> : null}
-      {state.errorKey && <ErrorBanner>{t(state.errorKey)}</ErrorBanner>}
+      {state.errorKey && (
+        <ErrorBanner>{t(state.errorKey, { min: MIN_WACHTWOORD_LENGTE })}</ErrorBanner>
+      )}
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-text">{t('passwordLabel')}</span>
         <div className="flex items-center gap-2">
@@ -39,7 +41,9 @@ export function NewPasswordForm({ oefenpad = null }: { oefenpad?: string | null 
             {showPassword ? t('hidePassword') : t('showPassword')}
           </button>
         </div>
-        <p className="mt-1 text-xs text-text-muted">{t('passwordHint')}</p>
+        <p className="mt-1 text-xs text-text-muted">
+          {t('passwordHint', { min: MIN_WACHTWOORD_LENGTE })}
+        </p>
       </label>
       <SubmitBtn />
     </form>
