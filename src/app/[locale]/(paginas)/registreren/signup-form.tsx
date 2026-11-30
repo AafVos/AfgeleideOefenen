@@ -5,8 +5,10 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 
 import { GoogleKnop } from '@/components/google-knop'
+import { Inklapknop } from '@/components/inklapknop'
 import { ErrorBanner } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
+import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
 import { hrefMetOefenpad } from '@/lib/auth/oefenpad'
 import type { Herkomst } from '@/lib/herkomst'
 import { haalOnthoudenHerkomst } from '@/lib/herkomst-sessie'
@@ -35,6 +37,7 @@ export function SignupForm({
   // Eén keer lezen, bij hydratatie (lazy initializer): een latere her-render
   // die deze waarde nog zou veranderen is hier niet nodig.
   const [herkomstWaarde] = useState<Herkomst | null>(() => herkomst ?? haalOnthoudenHerkomst())
+  const toonFormulierMeteen = toonEmailFormulierMeteen(googleAan)
   const [showPassword, setShowPassword] = useState(false)
   const [resendPending, startResend] = useTransition()
   const [resendStatus, setResendStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -142,10 +145,8 @@ export function SignupForm({
     )
   }
 
-  return (
-    <div className="space-y-4">
-      {googleAan ? <GoogleKnop oefenpad={oefenpad} herkomst={herkomstWaarde} /> : null}
-      <form action={formAction} className="space-y-4" noValidate>
+  const formulier = (
+    <form action={formAction} className="space-y-4" noValidate>
       {herkomstWaarde ? <input type="hidden" name="van" defaultValue={herkomstWaarde} /> : null}
       {oefenpad ? <input type="hidden" name="naar" defaultValue={oefenpad} /> : null}
       <Field
@@ -186,6 +187,24 @@ export function SignupForm({
       {state.errorKey && <ErrorBanner>{t(state.errorKey)}</ErrorBanner>}
 
       <SubmitButton />
+    </form>
+  )
+
+  return (
+    <div className="space-y-4">
+      {googleAan ? <GoogleKnop oefenpad={oefenpad} herkomst={herkomstWaarde} /> : null}
+      {googleAan ? (
+        <Inklapknop
+          openLabel={t('emailToggleLabelOpen')}
+          closedLabel={t('emailToggleLabel')}
+          initieelOpen={toonFormulierMeteen}
+          dataMeet="registreren-liever-met-email"
+        >
+          {formulier}
+        </Inklapknop>
+      ) : (
+        formulier
+      )}
 
       <p className="pt-1 text-center text-sm text-text-muted">
         {t('hasAccount')}{' '}
@@ -197,7 +216,6 @@ export function SignupForm({
           {t('loginLink')}
         </Link>
       </p>
-      </form>
     </div>
   )
 }

@@ -5,7 +5,9 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 
 import { GoogleKnop } from '@/components/google-knop'
+import { Inklapknop } from '@/components/inklapknop'
 import { ErrorBanner } from '@/components/ui'
+import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
 
 import { loginAction, resendConfirmationAction, type LoginState } from './actions'
 
@@ -22,6 +24,7 @@ export function LoginForm({
 }) {
   const [state, formAction] = useActionState(loginAction, initialState)
   const t = useTranslations('Login')
+  const toonFormulierMeteen = toonEmailFormulierMeteen(googleAan, !!callbackError)
   const [showPassword, setShowPassword] = useState(false)
   const [resendPending, startResend] = useTransition()
   const [resendResult, setResendResult] = useState<'nog-niet' | 'gelukt' | 'mislukt'>('nog-niet')
@@ -37,10 +40,8 @@ export function LoginForm({
     })
   }
 
-  return (
-    <div className="space-y-4">
-      {googleAan ? <GoogleKnop oefenpad={oefenpad} /> : null}
-      <form action={formAction} className="space-y-4" noValidate>
+  const formulier = (
+    <form action={formAction} className="space-y-4" noValidate>
       {oefenpad ? <input type="hidden" name="naar" defaultValue={oefenpad} /> : null}
       <Field
         label={t('emailLabel')}
@@ -89,7 +90,24 @@ export function LoginForm({
       )}
 
       <SubmitButton />
-      </form>
+    </form>
+  )
+
+  return (
+    <div className="space-y-4">
+      {googleAan ? <GoogleKnop oefenpad={oefenpad} /> : null}
+      {googleAan ? (
+        <Inklapknop
+          openLabel={t('emailToggleLabelOpen')}
+          closedLabel={t('emailToggleLabel')}
+          initieelOpen={toonFormulierMeteen}
+          dataMeet="inloggen-liever-met-email"
+        >
+          {formulier}
+        </Inklapknop>
+      ) : (
+        formulier
+      )}
     </div>
   )
 }
