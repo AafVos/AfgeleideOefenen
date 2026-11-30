@@ -19,17 +19,23 @@ describe('llms.txt', () => {
     expect(antwoord.status).toBe(200)
   })
 
-  it('bevat alle afgesproken voorbeeldlinks, elk met een /nl/-adres', async () => {
+  it('bevat alle afgesproken voorbeeldlinks, elk met een /nl/-adres en ?van=chatgpt', async () => {
     const tekst = await GET().text()
     for (const slug of TOP_VOORBEELDEN) {
-      expect(tekst).toContain(`https://www.afgeleideoefenen.nl/nl/voorbeeld/${slug}`)
+      expect(tekst).toContain(`https://www.afgeleideoefenen.nl/nl/voorbeeld/${slug}?van=chatgpt`)
     }
   })
 
-  it('bevat theoriepagina s naast de voorbeelden', async () => {
+  it('bevat theoriepagina s naast de voorbeelden, ook met ?van=chatgpt', async () => {
     const tekst = await GET().text()
-    expect(tekst).toContain('/nl/theorie/kettingregel')
-    expect(tekst).toContain('/nl/theorie/productregel')
+    expect(tekst).toContain('/nl/theorie/kettingregel?van=chatgpt')
+    expect(tekst).toContain('/nl/theorie/productregel?van=chatgpt')
+  })
+
+  it('geeft elke eigen link de herkomst chatgpt mee, zodat een bezoek meetbaar is (AFG-969)', async () => {
+    const tekst = await GET().text()
+    expect(tekst).toContain('https://www.afgeleideoefenen.nl/nl?van=chatgpt')
+    expect(tekst).toContain('/nl/theorie/examentraining?van=chatgpt')
   })
 
   it('verwijst naar de zustersites en het YouTube-kanaal, zonder tracking of login-only paden', async () => {
