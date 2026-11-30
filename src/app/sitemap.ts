@@ -23,8 +23,10 @@ const TAAL = routing.defaultLocale
 // (en ook inloggen en registreren) staan in `robots.ts` op niet-bezoeken, dus
 // die horen hier niet bij.
 //
-// Geen lastmod: we kennen de echte wijzigingsdatum per pagina niet. Een
-// datum van "nu" verandert bij elke opvraag, en Google negeert dat.
+// De voorbeeldpagina's krijgen een echte `lastmod`, uit `laatstGewijzigd` in
+// `voorbeelden.ts` (AFG-959). De rest laten we zonder: daarvan kennen we de
+// echte wijzigingsdatum niet, en een datum van "nu" bij elke opvraag negeert
+// Google toch (AFG-353).
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -119,6 +121,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...getVoorbeelden().map((voorbeeld) => ({
       url: `${SITE_URL}/${TAAL}${voorbeeldPad(voorbeeld.slug)}`,
+      lastModified: voorbeeld.laatstGewijzigd,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
