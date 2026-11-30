@@ -39,8 +39,10 @@ const TOP_VOORBEELDEN = [
   'wortel-x',
 ]
 
+// Elke eigen link krijgt `?van=chatgpt` mee (AFG-969), zodat een bezoek via
+// dit bestand terug te zien is in `nieuwe_accounts_per_herkomst_per_week`.
 function adres(pad: string): string {
-  return `${SITE_URL}/${TAAL}${pad}`
+  return `${SITE_URL}/${TAAL}${pad}?van=chatgpt`
 }
 
 function lijst(regels: { titel: string; url: string; omschrijving?: string }[]): string {
