@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { GoogleKnop } from '@/components/google-knop'
 import { ErrorBanner } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
+import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
 import { hrefMetOefenpad } from '@/lib/auth/oefenpad'
 import type { Herkomst } from '@/lib/herkomst'
 import { haalOnthoudenHerkomst } from '@/lib/herkomst-sessie'
@@ -35,6 +36,7 @@ export function SignupForm({
   // Eén keer lezen, bij hydratatie (lazy initializer): een latere her-render
   // die deze waarde nog zou veranderen is hier niet nodig.
   const [herkomstWaarde] = useState<Herkomst | null>(() => herkomst ?? haalOnthoudenHerkomst())
+  const [toonFormulier, setToonFormulier] = useState(() => toonEmailFormulierMeteen(googleAan))
   const [showPassword, setShowPassword] = useState(false)
   const [resendPending, startResend] = useTransition()
   const [resendStatus, setResendStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -142,10 +144,8 @@ export function SignupForm({
     )
   }
 
-  return (
-    <div className="space-y-4">
-      {googleAan ? <GoogleKnop oefenpad={oefenpad} herkomst={herkomstWaarde} /> : null}
-      <form action={formAction} className="space-y-4" noValidate>
+  const formulier = (
+    <form action={formAction} className="space-y-4" noValidate>
       {herkomstWaarde ? <input type="hidden" name="van" defaultValue={herkomstWaarde} /> : null}
       {oefenpad ? <input type="hidden" name="naar" defaultValue={oefenpad} /> : null}
       <Field
@@ -186,6 +186,37 @@ export function SignupForm({
       {state.errorKey && <ErrorBanner>{t(state.errorKey)}</ErrorBanner>}
 
       <SubmitButton />
+    </form>
+  )
+
+  return (
+    <div className="space-y-4">
+      {googleAan ? <GoogleKnop oefenpad={oefenpad} herkomst={herkomstWaarde} /> : null}
+      {googleAan ? (
+        <details open={toonFormulier} onToggle={(e) => setToonFormulier(e.currentTarget.open)}>
+          <summary
+            data-meet="registreren-liever-met-email"
+            className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 font-medium text-accent underline underline-offset-2"
+          >
+            {toonFormulier ? t('emailToggleLabelOpen') : t('emailToggleLabel')}
+            <svg
+              viewBox="0 0 24 24"
+              className={`size-3 shrink-0 transition-transform ${toonFormulier ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div className="mt-4">{formulier}</div>
+        </details>
+      ) : (
+        formulier
+      )}
 
       <p className="pt-1 text-center text-sm text-text-muted">
         {t('hasAccount')}{' '}
@@ -197,7 +228,6 @@ export function SignupForm({
           {t('loginLink')}
         </Link>
       </p>
-      </form>
     </div>
   )
 }

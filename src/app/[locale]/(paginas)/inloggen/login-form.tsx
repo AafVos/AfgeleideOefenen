@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 
 import { GoogleKnop } from '@/components/google-knop'
 import { ErrorBanner } from '@/components/ui'
+import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
 
 import { loginAction, resendConfirmationAction, type LoginState } from './actions'
 
@@ -22,6 +23,9 @@ export function LoginForm({
 }) {
   const [state, formAction] = useActionState(loginAction, initialState)
   const t = useTranslations('Login')
+  const [toonFormulier, setToonFormulier] = useState(() =>
+    toonEmailFormulierMeteen(googleAan, !!callbackError),
+  )
   const [showPassword, setShowPassword] = useState(false)
   const [resendPending, startResend] = useTransition()
   const [resendResult, setResendResult] = useState<'nog-niet' | 'gelukt' | 'mislukt'>('nog-niet')
@@ -37,10 +41,8 @@ export function LoginForm({
     })
   }
 
-  return (
-    <div className="space-y-4">
-      {googleAan ? <GoogleKnop oefenpad={oefenpad} /> : null}
-      <form action={formAction} className="space-y-4" noValidate>
+  const formulier = (
+    <form action={formAction} className="space-y-4" noValidate>
       {oefenpad ? <input type="hidden" name="naar" defaultValue={oefenpad} /> : null}
       <Field
         label={t('emailLabel')}
@@ -89,7 +91,37 @@ export function LoginForm({
       )}
 
       <SubmitButton />
-      </form>
+    </form>
+  )
+
+  return (
+    <div className="space-y-4">
+      {googleAan ? <GoogleKnop oefenpad={oefenpad} /> : null}
+      {googleAan ? (
+        <details open={toonFormulier} onToggle={(e) => setToonFormulier(e.currentTarget.open)}>
+          <summary
+            data-meet="inloggen-liever-met-email"
+            className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 font-medium text-accent underline underline-offset-2"
+          >
+            {toonFormulier ? t('emailToggleLabelOpen') : t('emailToggleLabel')}
+            <svg
+              viewBox="0 0 24 24"
+              className={`size-3 shrink-0 transition-transform ${toonFormulier ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div className="mt-4">{formulier}</div>
+        </details>
+      ) : (
+        formulier
+      )}
     </div>
   )
 }
