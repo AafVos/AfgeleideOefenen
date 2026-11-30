@@ -2,16 +2,10 @@
 
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
+import { escapeHtml } from '@/lib/html'
 import { maakMailer } from '@/lib/email/mailer'
 import { kijkAntwoordNa } from '@/lib/practice/nakijken'
 import { createClient } from '@/lib/supabase/server'
-
-function escapeHtml(s: string): string {
-  return s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
 
 export type VideoVraagState = {
   error: string | null

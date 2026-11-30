@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
+import { escapeHtml } from '@/lib/html'
 import { maakMailer } from '@/lib/email/mailer'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import {
@@ -23,10 +24,6 @@ const TELLER_KOEKJE = 'video-aanvraag'
 export type VideoAanvraagState = {
   error: string | null
   sent: boolean
-}
-
-function escapeHtml(s: string): string {
-  return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 /**

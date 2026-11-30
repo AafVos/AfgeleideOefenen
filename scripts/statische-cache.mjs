@@ -9,7 +9,9 @@ import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { ontbrekendeSupabaseVariabelen } from './statische-cache-omgeving.mjs'
+import { STARTPAGINA_SNEL_FUNCTIES } from '../src/lib/startpagina-snel-functies.ts'
 
 const wortel = '.open-next'
 const cache = path.join(wortel, 'cache')
@@ -20,20 +22,20 @@ const worker = path.join(wortel, 'worker.js')
 const workerNext = path.join(wortel, 'worker-next.js')
 const merkteken = 'STARTPAGINA_SNEL'
 
-const ingang = `// ${merkteken}
+// AFG-1000: de namen komen uit startpagina-snel-functies.ts, niet uit een
+// losse lijst hier. Zo kan deze importregel niet stilletjes achterblijven
+// bij een hernoeming in startpagina-snel.ts: dat lijstje is zelf getypeerd
+// tegen de echte export van die functies, dus een hernoeming die daar niet
+// in meegenomen wordt, kleurt npm run typecheck rood.
+const startpaginaSnelImport = STARTPAGINA_SNEL_FUNCTIES.map((naam) => `  ${naam},`).join('\n')
+
+export const ingang = `// ${merkteken}
 // Bezoekers zonder sessie krijgen de startpagina, de theoriepagina's, het
 // overzicht van de uitlegvideo's en de voorbeeldpagina's uit een bestand. De
 // zware Next-bundel (worker-next.js) wordt pas geladen als die echt nodig
 // is. Iemand die is ingelogd gaat wel door die bundel, zodat de kop klopt.
 import {
-  anoniemeInloggenPagina,
-  anoniemeRegistrerenPagina,
-  anoniemeStartpagina,
-  anoniemeTheorieBestand,
-  anoniemeUitlegVideosPagina,
-  anoniemeVoorbeeldBestand,
-  metAbsoluteLocatie,
-  statischZonderPersoonlijk,
+${startpaginaSnelImport}
 } from "../src/lib/startpagina-snel.ts";
 
 export { DOQueueHandler } from "./.build/durable-objects/queue.js";
@@ -548,30 +550,40 @@ function maakKleineIngang() {
   fs.writeFileSync(worker, ingang)
 }
 
-// AFG-373: Cloudflare Workers Builds zet de Supabase-bouwvariabelen niet op
-// een pull-requesttak. Pagina's als /nl/inloggen maken dan geen Supabase-
-// client aan en geven 500, waardoor schrijfStatischeMap hieronder de hele
-// bouw liet falen. Op `main` staan de variabelen er wel (net als in de
-// GitHub-controle "Bouw voor Workers", met nepwaarden) — daar blijft een
-// echte 500 de bouw dus gewoon stoppen; dat vangnet raken we hier niet aan.
-const ontbrekend = ontbrekendeSupabaseVariabelen(process.env)
-if (ontbrekend.length > 0) {
-  console.warn(
-    `Geen ${ontbrekend.join(' en ')} in de omgeving: de statische cache en de kleine ingang worden overgeslagen. ` +
-      'Dit hoort bij een voorbeeldbouw zonder bouwvariabelen (bijvoorbeeld Cloudflare Workers Builds op een pull-requesttak).',
+async function hoofd() {
+  // AFG-373: Cloudflare Workers Builds zet de Supabase-bouwvariabelen niet op
+  // een pull-requesttak. Pagina's als /nl/inloggen maken dan geen Supabase-
+  // client aan en geven 500, waardoor schrijfStatischeMap hieronder de hele
+  // bouw liet falen. Op `main` staan de variabelen er wel (net als in de
+  // GitHub-controle "Bouw voor Workers", met nepwaarden) — daar blijft een
+  // echte 500 de bouw dus gewoon stoppen; dat vangnet raken we hier niet aan.
+  const ontbrekend = ontbrekendeSupabaseVariabelen(process.env)
+  if (ontbrekend.length > 0) {
+    console.warn(
+      `Geen ${ontbrekend.join(' en ')} in de omgeving: de statische cache en de kleine ingang worden overgeslagen. ` +
+        'Dit hoort bij een voorbeeldbouw zonder bouwvariabelen (bijvoorbeeld Cloudflare Workers Builds op een pull-requesttak).',
+    )
+    process.exit(0)
+  }
+
+  if (!fs.existsSync(cache)) {
+    console.error('Geen OpenNext-cache. Eerst de bouw voor Workers draaien.')
+    process.exit(1)
+  }
+
+  fs.cpSync(cache, cacheBijBestanden, { recursive: true })
+  schrijfStartpagina()
+  await schrijfStatischePaginas()
+  maakKleineIngang()
+  console.log(
+    'Startpagina, theoriepagina’s, uitlegvideo’s-overzicht en voorbeeldpagina’s staan klaar als los bestand.',
   )
-  process.exit(0)
 }
 
-if (!fs.existsSync(cache)) {
-  console.error('Geen OpenNext-cache. Eerst de bouw voor Workers draaien.')
-  process.exit(1)
+// Alleen de echte bouw draait dit uit. Een test kan dit bestand importeren
+// om bijvoorbeeld bij de geëxporteerde `ingang` te kunnen (zie
+// statische-cache.test.mjs), zonder de Next-server te starten of de
+// bouwmap aan te raken.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await hoofd()
 }
-
-fs.cpSync(cache, cacheBijBestanden, { recursive: true })
-schrijfStartpagina()
-await schrijfStatischePaginas()
-maakKleineIngang()
-console.log(
-  'Startpagina, theoriepagina’s, uitlegvideo’s-overzicht en voorbeeldpagina’s staan klaar als los bestand.',
-)

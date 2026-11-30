@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 import { isUniekeSleutelFout } from '@/lib/supabase/fouten'
 import { createClient } from '@/lib/supabase/server'
 
@@ -60,9 +61,9 @@ export async function updatePasswordAction(
   const password = (formData.get('password') ?? '').toString()
   const passwordConfirm = (formData.get('passwordConfirm') ?? '').toString()
 
-  if (password.length < 8) {
+  if (password.length < MIN_WACHTWOORD_LENGTE) {
     return {
-      error: 'Je wachtwoord moet minstens 8 tekens lang zijn.',
+      error: `Je wachtwoord moet minstens ${MIN_WACHTWOORD_LENGTE} tekens lang zijn.`,
       success: null,
     }
   }
@@ -89,7 +90,7 @@ export async function updatePasswordAction(
     // "Password should be…" en "weak password" zijn Engels van Supabase.
     if (/password should be|weak password|easy to guess/i.test(error.message)) {
       return {
-        error: 'Kies een sterker wachtwoord (minstens 8 tekens).',
+        error: `Kies een sterker wachtwoord (minstens ${MIN_WACHTWOORD_LENGTE} tekens).`,
         success: null,
       }
     }

@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 
 import { ErrorBanner } from '@/components/ui'
+import { MIN_WACHTWOORD_LENGTE } from '@/lib/auth/wachtwoord'
 
 import {
   updatePasswordAction,
@@ -141,7 +142,7 @@ export function PasswordForm() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={MIN_WACHTWOORD_LENGTE}
           className={inputClass}
         />
         <span className="mt-1 block text-xs text-text-muted">{t('passwordHint')}</span>
@@ -155,7 +156,7 @@ export function PasswordForm() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={MIN_WACHTWOORD_LENGTE}
           className={inputClass}
         />
       </label>
