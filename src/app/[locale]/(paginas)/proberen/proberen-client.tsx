@@ -140,6 +140,9 @@ export function ProberenClient({
         <p className="mt-6 text-lg text-text">
           Maak een gratis account om je voortgang te bewaren en verder te oefenen
         </p>
+        <p className="mt-2 text-sm text-text-muted">
+          Het account is gratis, en dat blijft zo. Geen abonnement en geen betaalgegevens.
+        </p>
         <div className="mt-8 max-w-sm">
           {googleAan && <GoogleKnop oefenpad={oefenpad} herkomst="proberen" />}
           <div className="flex flex-wrap items-start gap-3">

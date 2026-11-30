@@ -58,7 +58,7 @@
     "subLeadLink": "Zo werkt het",
     "ctaRegister": "Gratis account aanmaken",
     "ctaLogin": "Inloggen",
-    "tagline": "Drie sommen zonder account · Volledig gratis · Geen reclame",
+    "tagline": "Gratis, en dat blijft zo · Geen reclame · Drie sommen zonder account",
     "integraal": "Ook primitiveren en integreren oefenen? → integraaloefenen.nl",
     "feature1Title": "Meteen oefenen",
     "feature1Body": "Je leert afgeleiden door ze te maken. Bij elke fout zie je waar het misging.",
@@ -215,7 +215,7 @@
   "Register": {
     "title": "Registreren",
     "h1": "Account aanmaken",
-    "subtitle": "Gratis, in het Nederlands, en je kunt gelijk oefenen.",
+    "subtitle": "Gratis, en dat blijft zo. Geen abonnement, geen betaalgegevens, en je kunt meteen oefenen.",
     "usernameLabel": "Gebruikersnaam (optioneel)",
     "emailLabel": "E-mailadres",
     "passwordLabel": "Wachtwoord",
@@ -310,7 +310,7 @@
   },
   "HomeDemo": {
     "eyebrow": "Probeer direct",
-    "subEyebrow": "geen account nodig",
+    "subEyebrow": "gratis, geen account nodig",
     "zelfToetsCta": "Zelf-toets (ongeveer 15 min)",
     "anderNiveau": "Ander niveau proberen?",
     "tabEasy": "Makkelijk",
