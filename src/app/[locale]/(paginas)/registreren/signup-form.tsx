@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 
 import { GoogleKnop } from '@/components/google-knop'
+import { Inklapknop } from '@/components/inklapknop'
 import { ErrorBanner } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { toonEmailFormulierMeteen } from '@/lib/auth/email-formulier'
@@ -36,7 +37,7 @@ export function SignupForm({
   // Eén keer lezen, bij hydratatie (lazy initializer): een latere her-render
   // die deze waarde nog zou veranderen is hier niet nodig.
   const [herkomstWaarde] = useState<Herkomst | null>(() => herkomst ?? haalOnthoudenHerkomst())
-  const [toonFormulier, setToonFormulier] = useState(() => toonEmailFormulierMeteen(googleAan))
+  const toonFormulierMeteen = toonEmailFormulierMeteen(googleAan)
   const [showPassword, setShowPassword] = useState(false)
   const [resendPending, startResend] = useTransition()
   const [resendStatus, setResendStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -193,27 +194,14 @@ export function SignupForm({
     <div className="space-y-4">
       {googleAan ? <GoogleKnop oefenpad={oefenpad} herkomst={herkomstWaarde} /> : null}
       {googleAan ? (
-        <details open={toonFormulier} onToggle={(e) => setToonFormulier(e.currentTarget.open)}>
-          <summary
-            data-meet="registreren-liever-met-email"
-            className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-1.5 font-medium text-accent underline underline-offset-2"
-          >
-            {toonFormulier ? t('emailToggleLabelOpen') : t('emailToggleLabel')}
-            <svg
-              viewBox="0 0 24 24"
-              className={`size-3 shrink-0 transition-transform ${toonFormulier ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </summary>
-          <div className="mt-4">{formulier}</div>
-        </details>
+        <Inklapknop
+          openLabel={t('emailToggleLabelOpen')}
+          closedLabel={t('emailToggleLabel')}
+          initieelOpen={toonFormulierMeteen}
+          dataMeet="registreren-liever-met-email"
+        >
+          {formulier}
+        </Inklapknop>
       ) : (
         formulier
       )}
