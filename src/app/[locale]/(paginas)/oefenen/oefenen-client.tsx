@@ -47,6 +47,7 @@ import {
   toonSoortFilter,
   type SoortKeuze,
 } from '@/lib/practice/soort-filter'
+import { proberenVanOefenen } from '@/lib/practice/proberen'
 import { volgendeTegel } from '@/lib/practice/volgende-tegel'
 import { getVideoForCluster } from '@/lib/videos'
 
@@ -214,6 +215,30 @@ function totaalOpPagina(overzicht: OverzichtHoofdstuk[], alle: NewExerciseTile[]
 function hrefMetSoort(basis: string, soort: SoortKeuze): string {
   if (soort === 'alles') return basis
   return `${basis}${basis.includes('?') ? '&' : '?'}soort=${soort}`
+}
+
+/**
+ * Proberen-pad met dezelfde soort som als deze opgave, voor de deelknop na
+ * een goed antwoord (AFG-944). Losstaand van hoe de leerling hier kwam: de
+ * boek-indeling navigeert op paragraaf/blok, niet op topic/cluster.
+ */
+function proefHrefVoorCluster(
+  clusterId: string | null,
+  chapters: ChapterInfo[],
+  allTopics: TopicInfo[],
+  allClusters: ClusterInfo[],
+): string | undefined {
+  if (!clusterId) return undefined
+  const cluster = allClusters.find((c) => c.id === clusterId)
+  const topic = cluster ? allTopics.find((t) => t.id === cluster.topic_id) : undefined
+  const chapter = topic ? chapters.find((c) => c.id === topic.chapter_id) : undefined
+  if (!cluster || !topic || !chapter) return undefined
+  const params = new URLSearchParams({
+    chapter: chapter.slug,
+    topic: topic.slug,
+    cluster: cluster.slug,
+  })
+  return proberenVanOefenen(`/oefenen?${params.toString()}`)
 }
 
 function OnderwerpWeergave({
@@ -714,6 +739,12 @@ function OnderwerpWeergave({
                     clusterName={
                       allClusters.find((c) => c.id === question.cluster_id)?.title
                     }
+                    shareHref={proefHrefVoorCluster(
+                      question.cluster_id,
+                      chapters,
+                      allTopics,
+                      allClusters,
+                    )}
                     video={getVideoForCluster(question.cluster_id)}
                     questionNumber={
                       chapterGroups
@@ -1808,6 +1839,12 @@ function BlokWeergave({
                         ? () => openVraag(nextTile.questionId, baseHref)
                         : undefined
                     }
+                    shareHref={proefHrefVoorCluster(
+                      huidigeVraag.cluster_id,
+                      chapters,
+                      allTopics,
+                      allClusters,
+                    )}
                     video={getVideoForCluster(huidigeVraag.cluster_id)}
                     questionNumber={
                       alleTegelsVanOnderdeel.find((t) => t.questionId === huidigeVraag.id)?.ordinal
