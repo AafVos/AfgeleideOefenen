@@ -82,6 +82,12 @@ describe('googleCallbackAdres', () => {
       'http://localhost:3000/auth/callback?via=google&next=%2Fdashboard',
     )
   })
+
+  it('geeft herkomst proberen door, zoals vanaf het proberen-eindscherm', () => {
+    expect(googleCallbackAdres('http://localhost:3000', null, 'proberen')).toBe(
+      'http://localhost:3000/auth/callback?via=google&next=%2Fdashboard&van=proberen',
+    )
+  })
 })
 
 describe('googleFoutSleutel', () => {

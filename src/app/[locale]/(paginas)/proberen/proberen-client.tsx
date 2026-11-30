@@ -141,7 +141,7 @@ export function ProberenClient({
           Maak een gratis account om je voortgang te bewaren en verder te oefenen
         </p>
         <div className="mt-8 max-w-sm">
-          {googleAan && <GoogleKnop oefenpad={oefenpad} />}
+          {googleAan && <GoogleKnop oefenpad={oefenpad} herkomst="proberen" />}
           <div className="flex flex-wrap items-start gap-3">
             <Link
               href="/registreren?van=proberen"
