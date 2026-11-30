@@ -35,7 +35,8 @@
           "cameraPermission": "AfgeleideOefenen wil je camera gebruiken zodat je een foto van je uitwerking kunt maken. De foto blijft op je telefoon staan.",
           "photosPermission": "AfgeleideOefenen wil bij je foto's kunnen zodat je een foto van je uitwerking kunt kiezen. De foto blijft op je telefoon staan."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
