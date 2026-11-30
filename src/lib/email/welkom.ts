@@ -3,6 +3,7 @@ import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
 import { maakMailer } from '@/lib/email/mailer'
 import { escapeHtml } from '@/lib/html'
 import { SITE_URL } from '@/lib/seo'
+import { isUniekeSleutelFout } from '@/lib/supabase/fouten'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 
 export type WelkomResultaat =
@@ -207,7 +208,7 @@ async function claimWelkomstmail(
   if (!error) return 'geclaimd'
 
   const code = error.code ?? ''
-  if (code === '23505') return 'bezet'
+  if (isUniekeSleutelFout(error)) return 'bezet'
   // PGRST205: tabel staat nog niet in de schema-cache. 42P01: tabel bestaat niet.
   if (code === 'PGRST205' || code === '42P01') {
     console.error('[welkomstmail] claim-tabel ontbreekt; val terug op de vlag')

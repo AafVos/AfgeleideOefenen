@@ -1,5 +1,6 @@
 'use server'
 
+import { isUniekeSleutelFout } from '@/lib/supabase/fouten'
 import { createClient } from '@/lib/supabase/server'
 
 import {
@@ -25,10 +26,6 @@ async function clusterTitel(db: DB, clusterId: string): Promise<string> {
     .eq('id', clusterId)
     .maybeSingle()
   return data?.title?.trim() ?? ''
-}
-
-function isDubbeleRij(error: { code?: string; message?: string }): boolean {
-  return error.code === '23505' || /unique|duplicate key/i.test(error.message ?? '')
 }
 
 export type StudyResult =
@@ -396,7 +393,7 @@ export async function flagQuestionNewAction(
 
   if (error) {
     // Dezelfde leerling heeft deze opgave al gemeld: dat is geen fout.
-    if (isDubbeleRij(error)) return { ok: true }
+    if (isUniekeSleutelFout(error)) return { ok: true }
     console.error('[melding] opslaan mislukt:', error.message)
     return { ok: false, error: 'Versturen is niet gelukt. Probeer het later nog eens.' }
   }
@@ -471,7 +468,7 @@ async function getOrCreateProgress(
   // De tweede botst op de unieke sleutel (gebruiker + cluster). Dan pakken
   // we de rij die de eerste net heeft aangemaakt, zodat de pagina niet omvalt.
   if (error) console.error('[voortgang] opslaan mislukt:', error.message)
-  if (error && isDubbeleRij(error)) {
+  if (error && isUniekeSleutelFout(error)) {
     const opnieuw = await leesVoortgang(db, userId, clusterId)
     if (opnieuw) return opnieuw
   }
