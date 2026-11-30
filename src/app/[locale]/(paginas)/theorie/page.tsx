@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
+import { stripChapterCode } from '@/lib/hoofdstuk-code'
 import { canoniek, deelkaart } from '@/lib/seo'
 
 import { TheorieClient, type TheorieChapter } from './theorie-client'
@@ -20,11 +21,6 @@ export async function generateMetadata({
     alternates: canoniek(locale, '/theorie'),
     openGraph: deelkaart(locale, '/theorie', { title, description }),
   }
-}
-
-/** "H2 — De afgeleide functie" → "De afgeleide functie" */
-function stripChapterCode(title: string): string {
-  return title.replace(/^H\d+\s*[—–-]\s*/, '')
 }
 
 export default async function TheoriePage() {

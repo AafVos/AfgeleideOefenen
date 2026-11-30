@@ -16,3 +16,8 @@ export function hoofdstukCode(slug: string): string {
 
   return slug.trim().slice(0, 3).toUpperCase()
 }
+
+/** "H2 — De afgeleide functie" → "De afgeleide functie" (code staat al in de badge) */
+export function stripChapterCode(title: string): string {
+  return title.replace(/^H\d+\s*[—–-]\s*/, '')
+}
