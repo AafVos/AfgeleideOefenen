@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM } from '@/lib/email/adressen'
 import { maakMailer } from '@/lib/email/mailer'
+import { escapeHtml } from '@/lib/html'
 import { SITE_URL } from '@/lib/seo'
 
 /**
@@ -27,14 +28,6 @@ export type HerinneringInhoud = {
 export type HerinneringResultaat =
   | { verstuurd: true }
   | { verstuurd: false; reden: 'geen-sleutel' | 'fout' }
-
-function escapeHtml(waarde: string): string {
-  return waarde
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
 
 export function onderwerpRegel(inhoud: HerinneringInhoud): string {
   return `Verder met ${inhoud.soortSom}?`

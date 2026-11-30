@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
 import { maakMailer } from '@/lib/email/mailer'
+import { escapeHtml } from '@/lib/html'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 
 /**
@@ -12,13 +13,6 @@ import { createServiceRoleClient } from '@/lib/supabase/server'
  * welkomstmail. Niet in de triggertekst zetten: die is leesbaar voor
  * iedereen die de database mag inzien.
  */
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-}
 
 /**
  * De metagegevens van een auth-rij zijn vrije JSON: daar kan alles in staan.

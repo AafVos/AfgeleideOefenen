@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
 import { maakMailer } from '@/lib/email/mailer'
+import { escapeHtml } from '@/lib/html'
 import { SITE_URL } from '@/lib/seo'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 
@@ -93,13 +94,6 @@ function html(oefenenUrl: string, videosUrl: string, dashboardUrl: string): stri
     </td>
   </tr>
 </table>`
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
 }
 
 function alsTekst(value: unknown): string | null {

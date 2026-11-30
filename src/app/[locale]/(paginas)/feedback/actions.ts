@@ -2,19 +2,13 @@
 
 import { SITE_CONFIG } from '@/config/site'
 import { EMAIL_FROM, meldAdres } from '@/lib/email/adressen'
+import { escapeHtml } from '@/lib/html'
 import { maakMailer } from '@/lib/email/mailer'
 import { createClient } from '@/lib/supabase/server'
 
 export type FeedbackState = {
   error: string | null
   sent: boolean
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
 }
 
 /** Vraag gesteld via Aaf (het hulppoppetje): mailt de vraag door, slaat niets op. */
