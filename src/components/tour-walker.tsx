@@ -6,15 +6,13 @@ import { useTranslations } from 'next-intl'
 
 import { markTourSeenAction } from '@/lib/tour-actions'
 import { Aaf } from './tour-aaf-icon'
+import { bewaarStap, leesStap, wisStap } from './tour-stap'
 
 /** Breedte van de tekstballon; op een smal scherm krimpt hij mee. */
 const GUIDE_WIDTH = 400
 
 /** Het hoofdstuk dat de rondleiding op de oefenpagina opent. */
 const VOORBEELD = '/oefenen?chapter=h2'
-
-/** Zodat een nieuwe pagina de rondleiding niet terugzet naar het begin. */
-const STAP_SLEUTEL = 'aaf-rondleiding-stap'
 
 type Stap = {
   tekst: string
@@ -30,31 +28,6 @@ type Stap = {
 
 /** Waar de tekstballon staat, hoe breed hij is, en of hij bij een item hangt. */
 type Plek = { x: number; y: number; breedte: number; bijItem: boolean }
-
-function leesStap(): number | null {
-  try {
-    const n = Number(sessionStorage.getItem(STAP_SLEUTEL))
-    return Number.isInteger(n) && n >= 0 ? n : null
-  } catch {
-    return null
-  }
-}
-
-function bewaarStap(stap: number) {
-  try {
-    sessionStorage.setItem(STAP_SLEUTEL, String(stap))
-  } catch {
-    // Een volle of geblokkeerde opslag mag de rondleiding niet stoppen.
-  }
-}
-
-function wisStap() {
-  try {
-    sessionStorage.removeItem(STAP_SLEUTEL)
-  } catch {
-    // Zie bewaarStap.
-  }
-}
 
 function zichtbaar(el: Element): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false

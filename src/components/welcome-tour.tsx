@@ -7,17 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { askAafAction, type FeedbackState } from '@/app/[locale]/(paginas)/feedback/actions'
 import { Aaf } from './tour-aaf-icon'
-
-/** Zodat een nieuwe pagina de rondleiding niet terugzet naar het begin. */
-const STAP_SLEUTEL = 'aaf-rondleiding-stap'
-
-function wisStap() {
-  try {
-    sessionStorage.removeItem(STAP_SLEUTEL)
-  } catch {
-    // Een volle of geblokkeerde opslag mag de rondleiding niet stoppen.
-  }
-}
+import { wisStap } from './tour-stap'
 
 // Het DOM-gespeur en de stap-voor-stap-logica van de lopende rondleiding
 // wegen zwaar en zijn alleen nodig voor een leerling die de rondleiding ook
