@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { isUniekeSleutelFout } from '@/lib/supabase/fouten'
 import { createClient } from '@/lib/supabase/server'
 
 export type SettingsState = {
@@ -39,7 +40,7 @@ export async function updateUsernameAction(
     // De tekst van Postgres ("duplicate key value violates…") hoort niet op
     // het scherm. Die gaat naar de serverlog; de leerling krijgt een zin.
     console.error('[instellingen] gebruikersnaam opslaan mislukt:', error.message)
-    if (error.code === '23505' || /unique|duplicate key/i.test(error.message)) {
+    if (isUniekeSleutelFout(error)) {
       return {
         error: 'Die gebruikersnaam is al in gebruik. Kies een andere.',
         success: null,

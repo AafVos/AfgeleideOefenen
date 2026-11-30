@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { bestemmingNaBevestigen } from '@/lib/auth/bestemming'
 import { stuurWelkomstmail } from '@/lib/email/welkom'
+import { isUniekeSleutelFout } from '@/lib/supabase/fouten'
 import { requireUser } from '@/lib/supabase/require-user'
 import { createClient } from '@/lib/supabase/server'
 
@@ -29,7 +30,7 @@ export async function kiesNaamAction(_prev: NaamState, formData: FormData): Prom
     const { error } = await supabase.from('profiles').update({ username }).eq('id', user.id)
     if (error) {
       console.error('[gebruikersnaam] opslaan mislukt:', error.message)
-      if (error.code === '23505' || /unique|duplicate key/i.test(error.message)) {
+      if (isUniekeSleutelFout(error)) {
         return { errorKey: 'errorBezet', username }
       }
       return { errorKey: 'errorGeneric', username }
