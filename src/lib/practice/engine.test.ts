@@ -256,6 +256,8 @@ describe('answersMatch', () => {
     expect(answersMatch('y = 1 + x', 'x + 1')).toBe(true)
     expect(answersMatch('pi - x', '-x + pi')).toBe(true)
     expect(answersMatch('y = \\pi - x', '-x + pi')).toBe(true)
+    // Het unicode-teken π is hetzelfde als pi en \pi (AFG-1028).
+    expect(answersMatch('π - x', '-x + pi', ['pi - x'])).toBe(true)
     expect(answersMatch('1x - 1', 'x - 1')).toBe(true)
     expect(answersMatch('2x + 3x - 1', '5x - 1')).toBe(true)
     expect(answersMatch('x/2 + 1', '1 + (1/2)x')).toBe(true)
@@ -340,6 +342,10 @@ describe('answersMatch', () => {
 
     expect(answersMatch('8cos(2x-(1/4)pi)', '8cos(2x-pi/4)')).toBe(true)
     expect(answersMatch('-6sin(3x-(1/2)pi)', '-6sin(3x-pi/2)')).toBe(true)
+
+    // Het unicode-teken π is hetzelfde als pi (AFG-1028).
+    expect(answersMatch('π/6', 'pi/6')).toBe(true)
+    expect(answersMatch('8cos(2x-(1/4)π)', '8cos(2x-pi/4)')).toBe(true)
 
     expect(answersMatch('cos(x)', '\\tfrac{1}{2}cos(x)')).toBe(false)
     expect(answersMatch('(1)/(2)cos(x)', '\\tfrac{1}{2}cos(x)')).toBe(false)
