@@ -10,6 +10,14 @@
 
 export type Voorbeeld = {
   slug: string;
+  /**
+   * Datum (YYYY-MM-DD) waarop de inhoud van deze pagina voor het laatst
+   * inhoudelijk veranderd is, met de hand bijgewerkt bij zo'n wijziging.
+   * Komt terecht als `<lastmod>` in de sitemap (AFG-959): Google crawlt een
+   * pagina zonder sein zelden opnieuw, ook niet na een meta- of
+   * FAQ-wijziging.
+   */
+  laatstGewijzigd: string;
   /** Kop, bijvoorbeeld "De afgeleide van wortel x". */
   kop: string;
   omschrijving: string;
@@ -95,6 +103,7 @@ const LN = "/theorie#kaart-h9-logaritmes";
 export const VOORBEELDEN: readonly Voorbeeld[] = [
   {
     slug: "wortel-x",
+    laatstGewijzigd: "2026-11-18",
     kop: "De afgeleide van wortel x",
     omschrijving:
       "Oefen gratis de afgeleide van wortel x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -128,6 +137,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-kwadraat",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x kwadraat",
     omschrijving:
       "Oefen gratis de afgeleide van x kwadraat: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -156,6 +166,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-tot-de-derde",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x tot de derde",
     omschrijving:
       "Oefen gratis de afgeleide van x tot de derde: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -184,6 +195,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-kwadraat-plus-3x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x kwadraat plus 3x",
     omschrijving:
       "Oefen gratis de afgeleide van x kwadraat plus 3x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -207,6 +219,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "twee-tot-de-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van 2 tot de macht x",
     omschrijving:
       "Oefen gratis de afgeleide van 2 tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -236,6 +249,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "een-gedeeld-door-x",
+    laatstGewijzigd: "2026-10-31",
     kop: "De afgeleide van 1 gedeeld door x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -272,6 +286,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "een-gedeeld-door-x-kwadraat",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van 1 gedeeld door x kwadraat",
     omschrijving:
       "Oefen gratis de afgeleide van 1 gedeeld door x kwadraat: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -301,6 +316,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "een-gedeeld-door-x-plus-1",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van 1 gedeeld door x plus 1",
     omschrijving:
       "Oefen gratis de afgeleide van 1 gedeeld door (x + 1): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -330,6 +346,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "wortel-2x-plus-1",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van wortel(2x+1)",
     omschrijving:
       "Oefen gratis de afgeleide van de wortel van (2x + 1): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -359,6 +376,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "wortel-x-kwadraat-plus-1",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van wortel(x^2+1)",
     omschrijving:
       "Oefen gratis de afgeleide van de wortel van (x kwadraat + 1): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -388,6 +406,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "een-gedeeld-door-wortel-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van 1 gedeeld door wortel x",
     omschrijving:
       "Oefen gratis de afgeleide van 1 gedeeld door wortel x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -417,6 +436,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "twee-x-min-1-tot-de-derde",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van (2x-1)^3",
     omschrijving:
       "Oefen gratis de afgeleide van (2x min 1) tot de derde: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -446,6 +466,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-kwadraat-plus-1-tot-de-vierde",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van (x^2+1)^4",
     omschrijving:
       "Oefen gratis de afgeleide van (x kwadraat + 1) tot de vierde: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -475,6 +496,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-x",
+    laatstGewijzigd: "2026-11-18",
     kop: "De afgeleide van e tot de macht x",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -508,6 +530,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-2x",
+    laatstGewijzigd: "2026-11-18",
     kop: "De afgeleide van e tot de macht 2x",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht 2x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -541,6 +564,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-x-kwadraat",
+    laatstGewijzigd: "2026-11-02",
     kop: "De afgeleide van e tot de macht x kwadraat",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht x kwadraat: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -567,6 +591,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-min-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van e tot de macht min x",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht min x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -596,6 +621,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-keer-e-tot-de-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x keer e^x",
     omschrijving:
       "Oefen gratis de afgeleide van x keer e tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -620,6 +646,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "ln-x",
+    laatstGewijzigd: "2026-11-01",
     kop: "De afgeleide van ln x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -656,6 +683,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "ln-2x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van ln 2x",
     omschrijving:
       "Oefen gratis de afgeleide van ln 2x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -679,6 +707,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "ln-x-kwadraat-plus-1",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van ln van x kwadraat plus 1",
     omschrijving:
       "Oefen gratis de afgeleide van ln van (x kwadraat + 1): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -703,6 +732,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "ln-x-kwadraat",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van ln van x kwadraat",
     omschrijving:
       "Oefen gratis de afgeleide van ln van x kwadraat: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -726,6 +756,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-keer-ln-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x keer ln x",
     omschrijving:
       "Oefen gratis de afgeleide van x keer ln x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -749,6 +780,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "sin-x",
+    laatstGewijzigd: "2026-10-31",
     kop: "De afgeleide van sin x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -779,6 +811,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "cos-x",
+    laatstGewijzigd: "2026-11-18",
     kop: "De afgeleide van cos x",
     omschrijving:
       "Oefen gratis de afgeleide van cos x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -807,6 +840,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "sin-3x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van sin 3x",
     omschrijving:
       "Oefen gratis de afgeleide van sin 3x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -830,6 +864,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "cos-2x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van cos 2x",
     omschrijving:
       "Oefen gratis de afgeleide van cos 2x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -853,6 +888,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "tan-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van tan(x)",
     omschrijving:
       "Oefen gratis de afgeleide van tan x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -877,6 +913,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "sin-x-kwadraat",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van sin van x kwadraat",
     omschrijving:
       "Oefen gratis de afgeleide van sin van x kwadraat: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -901,6 +938,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "x-keer-sin-x",
+    laatstGewijzigd: "2026-10-23",
     kop: "De afgeleide van x keer sin x",
     omschrijving:
       "Oefen gratis de afgeleide van x keer sin x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
