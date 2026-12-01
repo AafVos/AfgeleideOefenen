@@ -142,6 +142,38 @@ test('een uitlegvideo-pagina heeft een knop "Oefen dit nu", met van=uitlegvideo 
   await expect(page.getByText(/Som 1 van /)).toBeVisible()
 })
 
+/**
+ * AFG-1017: op de telefoon zit "Oefen dit nu" onder de video, buiten het
+ * eerste scherm. Een plakkende balk onderaan houdt de knop bereikbaar
+ * terwijl een leerling door de uitleg scrolt, en verdwijnt weer zodra de
+ * echte knop terug in beeld komt (anders staan er twee tegelijk).
+ */
+test('op de telefoon blijft "Probeer 3 sommen" bereikbaar via een plakkende balk @telefoon', async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 700, 'Dit gaat over telefoonformaat.')
+
+  await page.goto('/nl/uitleg-videos/machten-herschrijven')
+  const stickyKnop = page.getByRole('link', { name: 'Probeer 3 sommen' })
+  const primaireKnop = page.getByRole('link', { name: 'Oefen dit nu' })
+
+  // De video staat bovenaan, dus "Oefen dit nu" is bij het laden nog niet in
+  // beeld: de plakkende balk toont zich meteen.
+  await expect(stickyKnop).toBeVisible()
+  const box = await stickyKnop.boundingBox()
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+
+  // Zodra de echte knop in beeld scrolt, verdwijnt de plakkende balk.
+  await primaireKnop.scrollIntoViewIfNeeded()
+  await expect(stickyKnop).toBeHidden()
+
+  // Scrolt de echte knop weer uit beeld (terug naar boven, onder de video),
+  // dan komt de balk terug. De pagina scrolt via <main> (overflow-y-auto),
+  // niet via het window: zie (paginas)/layout.tsx.
+  await page.locator('main').evaluate((el) => el.scrollTo(0, 0))
+  await expect(stickyKnop).toBeVisible()
+})
+
 test('een theoriepagina heeft een knop "Oefen dit onderwerp", met van=theorie voor de bronmeting', async ({
   page,
 }) => {

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useMemo, useRef, useState, useTransition } f
 
 import { DeelKnop } from '@/components/deel-knop'
 import { ProbeerKnop } from '@/components/probeer-knop'
+import { StickyProbeerBalk } from '@/components/sticky-probeer-balk'
 import { Math as TeX, RichMath } from '@/components/math'
 import type { VideoUitleg } from '@/lib/videos'
 import { MathKeyboard } from '@/components/math-keyboard'
@@ -346,7 +347,7 @@ export function UitlegVideosClient({
             <VideoUitlegBlok uitleg={active.uitleg} labels={labels} />
           ) : null}
           {active ? (
-            <div className="mt-5 flex flex-wrap items-start gap-3">
+            <div id="probeer-knop-primair" className="mt-5 flex flex-wrap items-start gap-3">
               <ProbeerKnop
                 oefenen={`${active.oefenen}&van=uitlegvideo`}
                 dataMeet="video-oefen-nu"
@@ -363,6 +364,12 @@ export function UitlegVideosClient({
                 </Link>
               ) : null}
             </div>
+          ) : null}
+          {active ? (
+            <StickyProbeerBalk
+              oefenen={`${active.oefenen}&van=uitlegvideo`}
+              primaryId="probeer-knop-primair"
+            />
           ) : null}
         </div>
 
