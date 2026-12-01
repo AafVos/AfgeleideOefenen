@@ -6,8 +6,24 @@
  * opslaan en mailen in `actions.ts` daarnaast.
  */
 
-/** De examenjaren in de keuzelijst, nieuwste eerst. */
-export const EXAMENJAREN = [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018] as const
+/** Hoeveel examenjaren er in de keuzelijst staan. */
+const AANTAL_EXAMENJAREN = 8
+
+/**
+ * Het nieuwste examenjaar voor de keuzelijst. Het examen is in mei/juni, dus
+ * pas vanaf juni telt het lopende jaar al mee als "oud examen" dat een
+ * leerling kan navragen; daarvoor is het vorige jaar nog het nieuwste.
+ */
+function nieuwsteExamenjaar(nu: Date = new Date()): number {
+  const examenIsGeweest = nu.getMonth() >= 5 // getMonth(): 0 = januari, dus 5 = juni
+  return examenIsGeweest ? nu.getFullYear() : nu.getFullYear() - 1
+}
+
+/** De examenjaren in de keuzelijst, nieuwste eerst. Loopt vanzelf mee met de datum. */
+export const EXAMENJAREN: readonly number[] = Array.from(
+  { length: AANTAL_EXAMENJAREN },
+  (_, i) => nieuwsteExamenjaar() - i,
+)
 
 /** Tijdvak 1, 2 of 3. Tijdvak 3 bestaat sinds 2020. */
 export const TIJDVAKKEN = [1, 2, 3] as const
@@ -67,7 +83,7 @@ function tekst(waarde: FormDataEntryValue | null): string {
  */
 export function leesAanvraag(formData: FormData): AanvraagUitslag {
   const jaar = Number(tekst(formData.get('jaar')))
-  if (!(EXAMENJAREN as readonly number[]).includes(jaar)) {
+  if (!EXAMENJAREN.includes(jaar)) {
     return { ok: false, fout: 'Kies een examenjaar uit de lijst.' }
   }
 
