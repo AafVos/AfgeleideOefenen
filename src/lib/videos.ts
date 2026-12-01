@@ -51,9 +51,9 @@ const STORAGE_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/
 const VIDEOS: UitlegVideo[] = [
   {
     slug: 'somregel-of-productregel',
-    title: 'Somregel of productregel voor de afgeleide?',
+    title: 'Somregel of productregel afgeleide: uitleg + gratis oefenen',
     description:
-      'Wanneer gebruik je welke regel, en hoe de somregel binnen de productregel terugkomt.',
+      'Twijfel je tussen de somregel en de productregel? Bekijk de uitleg in de video en oefen daarna gratis verder met afgeleiden.',
     uitleg: {
       leer: 'Je leert aan het teken tussen de delen zien welke regel je pakt. Een plus of een min is de somregel: elke term apart, en daarna weer optellen of aftrekken. Een keerteken is de productregel. Zit er in een factor zelf een som, dan gebruik je de somregel daar nog een keer.',
       regel: [
@@ -83,9 +83,9 @@ const VIDEOS: UitlegVideo[] = [
   },
   {
     slug: 'productregel-bij-een-kwadraat',
-    title: 'De afgeleide van een kwadraat met de productregel',
+    title: 'Afgeleide van een kwadraat (productregel): uitleg + gratis oefenen',
     description:
-      'm(q) = 1 − (3q² − 2)² differentiëren. Eerst de somregel, en de productregel voor het kwadraat.',
+      'Een kwadraat differentiëren met de productregel, stap voor stap uitgelegd. Bekijk de video en oefen daarna gratis verder.',
     uitleg: {
       leer: 'Je leert eerst naar de buitenste schil kijken. Hier staat een min tussen twee delen, dus je begint met de somregel. Het tweede deel is een kwadraat: dat is twee keer dezelfde factor, dus daar gebruik je de productregel.',
       regel: [
@@ -142,9 +142,9 @@ const VIDEOS: UitlegVideo[] = [
   },
   {
     slug: 'quotientregel-bij-een-breuk',
-    title: 'De afgeleide van een breuk met de quotiëntregel',
+    title: 'Afgeleide van een breuk (quotiëntregel): uitleg + gratis oefenen',
     description:
-      'f(x) = (x − 2)/(x + 5) differentiëren met de quotiëntregel.',
+      'Hoe vind je de afgeleide van een breuk? Bekijk de quotiëntregel in een kort voorbeeld uitgelegd, en oefen daarna gratis verder.',
     uitleg: {
       leer: 'Je leert een eenvoudige breuk differentiëren. De teller noem je g en de noemer h. Er is maar één regel nodig. De noemer van het antwoord laat je staan als een kwadraat.',
       regel: [
@@ -170,9 +170,9 @@ const VIDEOS: UitlegVideo[] = [
   },
   {
     slug: 'quotientregel',
-    title: 'De quotiëntregel voor de afgeleide',
+    title: 'Quotiëntregel voor de afgeleide: uitleg + gratis oefenen',
     description:
-      'De quotiëntregel en het stappenplan dat je erbij volgt, meteen toegepast op #36 uit H2.',
+      'De quotiëntregel in een duidelijk stappenplan, meteen toegepast op een voorbeeld. Bekijk de uitleg en oefen daarna gratis verder.',
     uitleg: {
       leer: 'Je leert een breuk differentiëren met de quotiëntregel. De teller noem je g en de noemer h. Die volgorde ligt vast. In de teller van de afgeleide staat een min. De noemer laat je staan als het kwadraat van h.',
       regel: [
@@ -200,9 +200,9 @@ const VIDEOS: UitlegVideo[] = [
   },
   {
     slug: 'machten-herschrijven',
-    title: 'Machten en wortels herschrijven voor de afgeleide',
+    title: 'Machten en wortels herschrijven: afgeleide uitleg + gratis oefenen',
     description:
-      'Een macht in de noemer of een wortel van x? Eerst herschrijven als macht van x, dan de machtsregel, en het antwoord terugschrijven.',
+      'Macht in de noemer of een wortel van x? Herschrijf hem eerst naar een macht van x, dan de machtsregel. Bekijk de uitleg en oefen gratis verder.',
     uitleg: {
       leer: 'Je leert een macht in de noemer of een wortel van x eerst om te schrijven naar een macht van x. Pas dan werkt de machtsregel. Daarna schrijf je het antwoord weer terug, bijvoorbeeld als een breuk. Zit er onder de wortel nog een som, dan is dit herschrijven niet genoeg.',
       regel: [
