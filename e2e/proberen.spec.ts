@@ -167,8 +167,10 @@ test('op de telefoon blijft "Probeer 3 sommen" bereikbaar via een plakkende balk
   await primaireKnop.scrollIntoViewIfNeeded()
   await expect(stickyKnop).toBeHidden()
 
-  // Scrolt de echte knop weer uit beeld, dan komt de balk terug.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  // Scrolt de echte knop weer uit beeld (terug naar boven, onder de video),
+  // dan komt de balk terug. De pagina scrolt via <main> (overflow-y-auto),
+  // niet via het window: zie (paginas)/layout.tsx.
+  await page.locator('main').evaluate((el) => el.scrollTo(0, 0))
   await expect(stickyKnop).toBeVisible()
 })
 
