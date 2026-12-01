@@ -170,7 +170,7 @@ export function SignupForm({
         name="password"
         autoComplete="new-password"
         required
-        hint={t('passwordHint')}
+        hint={t('passwordHint', { min: MIN_WACHTWOORD_LENGTE })}
         showPassword={showPassword}
         onToggle={() => setShowPassword((prev) => !prev)}
         toggleLabel={showPassword ? t('hidePassword') : t('showPassword')}
@@ -185,7 +185,9 @@ export function SignupForm({
         toggleLabel={showPassword ? t('hidePassword') : t('showPassword')}
       />
 
-      {state.errorKey && <ErrorBanner>{t(state.errorKey)}</ErrorBanner>}
+      {state.errorKey && (
+        <ErrorBanner>{t(state.errorKey, { min: MIN_WACHTWOORD_LENGTE })}</ErrorBanner>
+      )}
 
       <SubmitButton />
     </form>
