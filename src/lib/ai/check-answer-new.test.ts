@@ -444,6 +444,39 @@ describe('checkWrongAnswerNew met een antwoord van Gemini', () => {
     )
   })
 
+  it('overrult Gemini als die een aantoonbaar fout antwoord toch goed rekent (AFG-1029)', async () => {
+    // Bug uit AFG-1029: Gemini keurde "54^(5)-18x^(2)" goed, terwijl dat iets
+    // heel anders is dan de afgeleide 54x^5-18x^2 (hier: 2·9x^2(3x^3-1)).
+    const rij = zetVraag({
+      latex_body: 'f(x) = (3x^3 - 1)^2',
+      answer: '2 \\cdot 9x^2(3x^3 - 1)',
+      answer_alternatives: [],
+    })
+    gemini.generateJson.mockResolvedValueOnce({
+      ok: true,
+      raw: '{}',
+      data: {
+        is_mathematically_correct: true,
+        category: '',
+        error_explanation: '',
+        solution_steps: [],
+      },
+    })
+
+    const result = await checkWrongAnswerNew(db, 'q1', '54^(5)-18x^(2)')
+
+    expect(result).toMatchObject({
+      isMathematicallyCorrect: false,
+      fromCache: false,
+    })
+    expect(rij.answer_alternatives).toEqual([])
+    expect(fouteAntwoorden).toHaveLength(1)
+    expect(fouteAntwoorden[0]).toMatchObject({
+      question_id: 'q1',
+      wrong_answer: '54^(5)-18x^(2)',
+    })
+  })
+
   it('slaat geen stappenplan op als het antwoord wiskundig goed is', async () => {
     const rij = zetVraag({ answer: '-x^-2', latex_body: 'f(x) = x^{-1}' })
     gemini.generateJson.mockResolvedValueOnce({
