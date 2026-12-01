@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as startpaginaSnel from '../src/lib/startpagina-snel'
 import { STARTPAGINA_SNEL_FUNCTIES } from '../src/lib/startpagina-snel-functies'
+import { TERUGKNOP_CACHE } from '../src/lib/terugknop-cache'
 import { ingang } from './statische-cache.mjs'
 
 // AFG-1000: de kleine ingang (STARTPAGINA_SNEL) importeert met een
@@ -30,4 +31,37 @@ describe('de kleine ingang (STARTPAGINA_SNEL)', () => {
       expect(startpaginaSnel[naam], naam).toBeTypeOf('function')
     }
   })
+})
+
+// AFG-1020: de kleine ingang serveert /theorie, /uitleg-videos en
+// /voorbeeld/<slug> bij een kaal adres (zonder querystring) rechtstreeks als
+// bestand, vóórdat src/proxy.ts (en zijn TERUGKNOP_CACHE) kan draaien. Zette
+// de kop hier een eigen waarde, dan verloor precies dát kale adres zijn
+// terugknop-cache terwijl dezelfde URL mét querystring (die wel langs
+// proxy.ts gaat) het goed deed.
+describe('de cache-control van de kleine ingang', () => {
+  // Elk blok zet zijn eigen cache-control vlak vóór zijn eigen
+  // `x-<merker>`-kop, zonder dat een ander blok ertussen zit. De laatste
+  // `cache-control`-zet vóór dat merkteken hoort dus bij hetzelfde blok.
+  function kopVoor(merker) {
+    const merkerIndex = ingang.indexOf(`"x-${merker}", "bestand"`)
+    expect(merkerIndex, `geen blok gevonden voor x-${merker}`).toBeGreaterThan(-1)
+    const ervoor = ingang.slice(0, merkerIndex)
+    const laatsteKop = [...ervoor.matchAll(/cache-control", "([^"]+)"/g)].pop()
+    return laatsteKop?.[1]
+  }
+
+  it.each(['theorie', 'uitleg-videos', 'voorbeeld'])(
+    'geeft %s dezelfde kop als TERUGKNOP_CACHE in proxy.ts',
+    (merker) => {
+      expect(kopVoor(merker)).toBe(TERUGKNOP_CACHE)
+    },
+  )
+
+  it.each(['inloggen', 'registreren'])(
+    'laat %s bewust op private, no-store staan',
+    (merker) => {
+      expect(kopVoor(merker)).toBe('private, no-store')
+    },
+  )
 })

@@ -12,6 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ontbrekendeSupabaseVariabelen } from './statische-cache-omgeving.mjs'
 import { STARTPAGINA_SNEL_FUNCTIES } from '../src/lib/startpagina-snel-functies.ts'
+import { TERUGKNOP_CACHE } from '../src/lib/terugknop-cache.ts'
 
 const wortel = '.open-next'
 const cache = path.join(wortel, 'cache')
@@ -74,9 +75,13 @@ export default {
       );
       if (bestand.ok) {
         const antwoord = uitBestand(bestand);
-        // Niet openbaar cachen: een ingelogde leerling mag deze versie
-        // niet van de rand krijgen. Die gaat hieronder door de server.
-        antwoord.headers.set("cache-control", "private, no-store");
+        // Dezelfde kop als src/proxy.ts (TERUGKNOP_CACHE): "private" omdat
+        // een ingelogde leerling een andere versie krijgt (die gaat hieronder
+        // door de server), en verder precies zo cachebaar als wanneer dit
+        // verzoek wél bij proxy.ts langskwam — anders verliest de terugknop
+        // zijn eigen cache voor juist het kale adres zonder querystring
+        // (AFG-1020).
+        antwoord.headers.set("cache-control", "${TERUGKNOP_CACHE}");
         antwoord.headers.set("x-theorie", "bestand");
         return antwoord;
       }
@@ -89,7 +94,7 @@ export default {
       );
       if (bestand.ok) {
         const antwoord = uitBestand(bestand);
-        antwoord.headers.set("cache-control", "private, no-store");
+        antwoord.headers.set("cache-control", "${TERUGKNOP_CACHE}");
         antwoord.headers.set("x-uitleg-videos", "bestand");
         return antwoord;
       }
@@ -129,7 +134,7 @@ export default {
       );
       if (bestand.ok) {
         const antwoord = uitBestand(bestand);
-        antwoord.headers.set("cache-control", "private, no-store");
+        antwoord.headers.set("cache-control", "${TERUGKNOP_CACHE}");
         antwoord.headers.set("x-voorbeeld", "bestand");
         return antwoord;
       }

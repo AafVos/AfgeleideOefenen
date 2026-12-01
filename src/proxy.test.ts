@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 
+import { TERUGKNOP_CACHE } from '@/lib/terugknop-cache'
+
 import { proxy } from './proxy'
 
 function verzoek(pad: string) {
@@ -40,7 +42,7 @@ describe('oude /en-adressen', () => {
 })
 
 describe('terugknop van de browser', () => {
-  const zonderStore = 'private, no-cache, max-age=0, must-revalidate'
+  const zonderStore = TERUGKNOP_CACHE
 
   it.each([
     '/nl/hoe-het-werkt',

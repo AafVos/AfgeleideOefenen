@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { routing } from '@/i18n/routing'
 import { updateSession } from '@/lib/supabase/middleware'
+import { TERUGKNOP_CACHE } from '@/lib/terugknop-cache'
 import { oudVideoAdres } from '@/lib/videos'
 
 const TAAL = routing.defaultLocale
@@ -44,7 +45,6 @@ const TERUGKNOP_PADEN = [
   '/uitleg-videos',
   '/voorbeeld',
 ]
-const TERUGKNOP_CACHE = 'private, no-cache, max-age=0, must-revalidate'
 
 /** `/nl/uitleg-videos/kettingregel` → ja; `/nl/dashboard` → nee. */
 function magInTerugCache(pathname: string) {
