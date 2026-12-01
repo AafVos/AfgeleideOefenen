@@ -55,13 +55,13 @@ export function MathKeyboard({
           onClick={() => onInsert(k.insert)}
           disabled={disabled}
           title={k.title}
-          aria-label={k.title}
           className={cn(
             'h-11 min-w-11 rounded-md border border-border bg-surface px-2.5 font-mono text-sm text-text shadow-sm transition hover:border-accent hover:bg-accent-light disabled:opacity-50 sm:px-3 sm:text-base',
             k.className,
           )}
         >
           {k.label}
+          <span className="sr-only"> {k.title}</span>
         </button>
       ))}
 
