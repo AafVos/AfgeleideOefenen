@@ -23,8 +23,12 @@ describe('uitlegvideo-adressen', () => {
   })
 
   it('noemt de quotiëntregel bij naam', () => {
-    expect(getUitlegVideo('quotientregel')?.title).toBe('De quotiëntregel voor de afgeleide')
-    expect(getUitlegVideo('  quotientregel  ')?.title).toBe('De quotiëntregel voor de afgeleide')
+    expect(getUitlegVideo('quotientregel')?.title).toBe(
+      'Quotiëntregel voor de afgeleide: uitleg + gratis oefenen',
+    )
+    expect(getUitlegVideo('  quotientregel  ')?.title).toBe(
+      'Quotiëntregel voor de afgeleide: uitleg + gratis oefenen',
+    )
     expect(getUitlegVideo('quotientregel')?.theoriePad).toBe('/theorie/quotientregel')
     expect(getUitlegVideo('somregel-of-productregel')?.theoriePad).toBe('/theorie/productregel')
     expect(getUitlegVideo('somregel-of-productregel')?.oefenen).toBe(
@@ -88,6 +92,28 @@ describe('uitlegvideo-adressen', () => {
   it('noemt de afgeleide in elke videotitel', () => {
     for (const video of getUitlegVideos()) {
       expect(video.title.toLowerCase()).toContain('afgeleide')
+    }
+  })
+
+  it('zet bij de drukste video-s een zoekwoord en de belofte "gratis oefenen" in de titel (AFG-1018)', () => {
+    const metBelofte: Record<string, { zoekwoord: RegExp }> = {
+      'somregel-of-productregel': { zoekwoord: /productregel/i },
+      'quotientregel-bij-een-breuk': { zoekwoord: /quotiëntregel/i },
+      quotientregel: { zoekwoord: /quotiëntregel/i },
+      'productregel-bij-een-kwadraat': { zoekwoord: /productregel/i },
+      'machten-herschrijven': { zoekwoord: /machten/i },
+    }
+    for (const [slug, { zoekwoord }] of Object.entries(metBelofte)) {
+      const video = getUitlegVideo(slug)!
+      expect(video.title).toMatch(zoekwoord)
+      expect(video.title.toLowerCase()).toContain('afgeleide')
+      expect(video.title.toLowerCase()).toContain('gratis oefenen')
+      expect(video.title.length).toBeLessThanOrEqual(70)
+      expect(video.description.length).toBeGreaterThan(40)
+      expect(video.description.length).toBeLessThanOrEqual(160)
+      expect(video.description.toLowerCase()).toContain('gratis')
+      // Geen lesachtige boekverwijzing meer in de zoektitel of omschrijving.
+      expect(`${video.title} ${video.description}`).not.toMatch(/som\s*\d|#\d+|H\d|hoofdstuk/i)
     }
   })
 
