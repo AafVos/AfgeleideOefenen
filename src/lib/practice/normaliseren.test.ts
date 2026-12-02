@@ -184,6 +184,36 @@ describe('normalizeAnswer: eenheid achter het antwoord', () => {
   })
 })
 
+describe('normalizeAnswer: gemengd getal zoals 3(1)/(2)', () => {
+  it('zet een gemengd getal om naar een decimaal', () => {
+    expect(normalizeAnswer('3(1)/(2)')).toBe('3.5')
+    expect(normalizeAnswer('1(1)/(2)sqrt(x)')).toBe('1.5sqrt(x)')
+    expect(normalizeAnswer('7(1)/(2)x^(2)-16x')).toBe('7.5x^2-16x')
+    expect(normalizeAnswer('3(1)/(4)')).toBe('3.25')
+  })
+
+  it('laat een expliciet maalteken met rust: dat is geen gemengd getal', () => {
+    // Het maalteken verdwijnt pas later in normalizeAnswer, dus op het moment
+    // dat de gemengde-getal-omzetting kijkt staat het er nog tussen en blijft
+    // deze vorm onaangeroerd - geen gok naar 3,5 of 7,5.
+    expect(normalizeAnswer('7*(1)/(2)')).toBe('7(1)/(2)')
+  })
+
+  it('laat een onechte breuk (teller ≥ noemer) ongemoeid', () => {
+    expect(normalizeAnswer('3(3)/(2)')).toBe('3(3)/(2)')
+  })
+
+  it('laat een breuk die geen eindige decimaal oplevert ongemoeid', () => {
+    expect(normalizeAnswer('2(2)/(3)')).toBe('2(2)/(3)')
+  })
+
+  it('verandert niets meer bij een tweede keer normaliseren', () => {
+    expect(normalizeAnswer(normalizeAnswer('3(1)/(2)x^(2)sqrt(x)'))).toBe(
+      normalizeAnswer('3(1)/(2)x^(2)sqrt(x)'),
+    )
+  })
+})
+
 describe('normalizeAnswer: stappen samen', () => {
   it('doet voorvoegsel, komma en eenheid in één antwoord', () => {
     expect(normalizeAnswer('t = 5,5 seconden')).toBe('5.5')

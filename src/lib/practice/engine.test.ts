@@ -120,6 +120,42 @@ describe('answersMatch', () => {
     expect(answersMatch('', '3x')).toBe(false)
   })
 
+  it('AFG-1037: rekent een gemengd getal als 3(1)/(2) goed als 3,5', () => {
+    // De gemelde voorbeelden uit de afgelopen 90 dagen, die eerder alleen
+    // via de AI-extra-controle goed werden gerekend.
+    expect(answersMatch('1(1)/(2)sqrt(x)', '1,5*sqrt(x)')).toBe(true)
+    expect(answersMatch('2(1)/(2)xsqrt(x)', '2,5*x*sqrt(x)')).toBe(true)
+    expect(answersMatch('3(1)/(2)x^(2)sqrt(x)', '3,5*x^2*sqrt(x)')).toBe(true)
+    expect(
+      answersMatch('3(1)/(2)x^(2)sqrt(x)-6x', '3,5*x^2*sqrt(x) - 6x'),
+    ).toBe(true)
+    expect(answersMatch('7(1)/(2)x^(2)-16x', '7,5x^2 - 16x')).toBe(true)
+  })
+
+  it('AFG-1037: leest 7(1)/(2)x^2 als het gemengde getal 7,5, nooit als 3,5', () => {
+    // Algebraïsch is 7(1)/(2)x^2 ook te lezen als 7 keer (1/2)x^2 = 3,5x^2.
+    // De schoolnotatie van een gemengd getal wint altijd: het antwoord mag
+    // dus nooit per ongeluk op het verkeerde getal uitkomen.
+    expect(answersMatch('7(1)/(2)x^2', '7.5x^2')).toBe(true)
+    expect(answersMatch('7(1)/(2)x^2', '3.5x^2')).toBe(false)
+  })
+
+  it('AFG-1037: een expliciet maalteken is geen gemengd getal', () => {
+    // 7*(1)/(2)x^2 is 7 keer (1/2)x^2 = 3,5x^2 - niet zevenenhalf. Die vorm
+    // raakt de nieuwe omzetting bewust niet aan, dus hij matcht geen van
+    // beide lezingen vanzelf (net als vóór deze fix) - liever geen match dan
+    // het verkeerde getal goedrekenen.
+    expect(answersMatch('7*(1)/(2)x^2', '3.5x^2')).toBe(false)
+    expect(answersMatch('7*(1)/(2)x^2', '7.5x^2')).toBe(false)
+  })
+
+  it('AFG-1037: laat een breuk die geen eindige decimaal is met rust', () => {
+    // 2(2)/(3) is tweeëntweederde, 2,666...: geen eindige decimaal, dus
+    // geen gok - dit antwoord moet apart als answer_alternatives staan.
+    expect(answersMatch('2(2)/(3)', '2(2)/(3)')).toBe(true)
+    expect(answersMatch('2(2)/(3)', '2.6666666667')).toBe(false)
+  })
+
   it('rekent t =, x = en h = hetzelfde als het kale getal', () => {
     expect(answersMatch('2', '2')).toBe(true)
     expect(answersMatch('t = 2', '2')).toBe(true)

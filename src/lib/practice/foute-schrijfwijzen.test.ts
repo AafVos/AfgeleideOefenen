@@ -52,58 +52,64 @@ const sommen: Som[] = [
     fout: [(x) => 90 * x + 2],
   },
   {
+    // AFG-1037: `7(1)/(2)` is hoe een leerling zevenenhalf typt. Vóór die fix
+    // stond die vorm hier als "weg": hij kon ook als 7·(1/2) = 3,5 gelezen
+    // worden. `answersMatch` leest een los getal direct voor `(a)/(b)` nu
+    // altijd als een gemengd getal (zie `gemengdGetalNaarDecimaal` in
+    // `engine.ts`), dus die vorm hoort nu bij "blijven".
     naam: '(1/2)x^3+2x^2(x-4)+6',
     antwoord: '7,5x^2 - 16x',
-    weg: ['7(1)/(2)x^(2)-16x', '7,5x  2  −16x'],
-    blijven: ['7.5x^2-16x', '7,5x²-16x'],
+    weg: ['7,5x  2  −16x'],
+    blijven: ['7.5x^2-16x', '7,5x²-16x', '7(1)/(2)x^(2)-16x'],
     // (1/2)x^3 + 2x^3 - 8x^2 + 6 → 7,5x^2 - 16x
     afgeleide: (x) => 7.5 * x ** 2 - 16 * x,
     opgeslagen: (x) => 7.5 * x ** 2 - 16 * x,
-    // 7·(1/2)x^2 - 16x = 3,5x^2 - 16x; en 7,5·x·2 - 16x = -x
-    fout: [(x) => 3.5 * x ** 2 - 16 * x, (x) => -x],
+    // 7,5·x·2 - 16x = -x
+    fout: [(x) => -x],
   },
   {
+    // AFG-1037, zie hierboven.
     naam: 'x^3·√x',
     antwoord: '3,5*x^2*sqrt(x)',
-    weg: ['3(1)/(2)x^(2)sqrt(x)'],
-    blijven: ['3,5x^(5/2)'],
+    weg: [],
+    blijven: ['3,5x^(5/2)', '3(1)/(2)x^(2)sqrt(x)'],
     // x^(7/2) → (7/2) x^(5/2) = 3,5 x^2 √x
     afgeleide: (x) => 3.5 * x ** 2 * Math.sqrt(x),
     opgeslagen: (x) => 3.5 * x ** 2 * Math.sqrt(x),
-    // 3·(1/2) = 1,5
-    fout: [(x) => 1.5 * x ** 2 * Math.sqrt(x)],
+    fout: [],
   },
   {
+    // AFG-1037, zie hierboven.
     naam: 'x^2·√x',
     antwoord: '2,5*x*sqrt(x)',
-    weg: ['2(1)/(2)xsqrt(x)'],
-    blijven: ['2,5x^(3/2)'],
+    weg: [],
+    blijven: ['2,5x^(3/2)', '2(1)/(2)xsqrt(x)'],
     // x^(5/2) → (5/2) x^(3/2) = 2,5 x √x
     afgeleide: (x) => 2.5 * x * Math.sqrt(x),
     opgeslagen: (x) => 2.5 * x * Math.sqrt(x),
-    // 2·(1/2) = 1, dus x√x
-    fout: [(x) => x * Math.sqrt(x)],
+    fout: [],
   },
   {
+    // AFG-1037, zie hierboven.
     naam: 'x·√x',
     antwoord: '1,5*sqrt(x)',
-    weg: ['1(1)/(2)sqrt(x)'],
-    blijven: ['1,5x^0,5'],
+    weg: [],
+    blijven: ['1,5x^0,5', '1(1)/(2)sqrt(x)'],
     // x^(3/2) → (3/2) √x
     afgeleide: (x) => 1.5 * Math.sqrt(x),
     opgeslagen: (x) => 1.5 * Math.sqrt(x),
-    // 1·(1/2) = 0,5
-    fout: [(x) => 0.5 * Math.sqrt(x)],
+    fout: [],
   },
   {
+    // AFG-1037, zie hierboven.
     naam: 'x^2(x√x-3)',
     antwoord: '3,5*x^2*sqrt(x) - 6x',
-    weg: ['3(1)/(2)x^(2)sqrt(x)-6x'],
-    blijven: ['x^2*1,5x^(0,5)+(x^(1,5)-3)*2x'],
+    weg: [],
+    blijven: ['x^2*1,5x^(0,5)+(x^(1,5)-3)*2x', '3(1)/(2)x^(2)sqrt(x)-6x'],
     // x^(7/2) - 3x^2 → 3,5 x^2 √x - 6x
     afgeleide: (x) => 3.5 * x ** 2 * Math.sqrt(x) - 6 * x,
     opgeslagen: (x) => 3.5 * x ** 2 * Math.sqrt(x) - 6 * x,
-    fout: [(x) => 1.5 * x ** 2 * Math.sqrt(x) - 6 * x],
+    fout: [],
   },
   {
     naam: 'sin(x)',
@@ -197,7 +203,7 @@ const sommen: Som[] = [
 describe('foute schrijfwijzen uit migratie 0066', () => {
   it('heeft voor elke weggehaalde vorm een som', () => {
     const aantal = sommen.reduce((n, som) => n + som.weg.length, 0)
-    expect(aantal).toBe(18)
+    expect(aantal).toBe(13)
     expect(sommen).toHaveLength(16)
   })
 

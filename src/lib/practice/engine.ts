@@ -91,10 +91,46 @@ function haalEenheidWeg(s: string): string {
   return s.slice(0, gevonden.index)
 }
 
+/**
+ * Gemengd getal zoals een leerling dat typt: `3(1)/(2)` is drieënhalf, dus
+ * 3.5. Dat mag alleen als de breuk direct achter het hele getal staat, zonder
+ * teken ertussen (spaties zijn op dit punt al weg) en de breuk kleiner dan 1
+ * is - staat er een `*` tussen, dan is het een vermenigvuldiging (`7*(1)/(2)`
+ * is 3,5, geen 7,5) en blijft die vorm hier met rust, want `*` verdwijnt pas
+ * later in `normalizeAnswer`. Komt de breuk niet precies op een eindige
+ * decimaal uit (zoals een derde), dan laten we de tekst ook staan: liever een
+ * mismatch dan een afgeronde decimaal die toevallig goed lijkt.
+ */
+function gemengdGetalNaarDecimaal(s: string): string {
+  return s.replace(/(\d+)\((\d+)\)\/\((\d+)\)/g, (heel, geheelTekst, tellerTekst, noemerTekst) => {
+    const geheel = Number(geheelTekst)
+    const teller = Number(tellerTekst)
+    const noemer = Number(noemerTekst)
+    if (noemer === 0 || teller <= 0 || teller >= noemer) return heel
+    const deler = ggd(teller, noemer)
+    const kNoemer = noemer / deler
+    const kTeller = teller / deler
+    let rest = kNoemer
+    let machtTwee = 0
+    while (rest % 2 === 0) {
+      rest /= 2
+      machtTwee++
+    }
+    let machtVijf = 0
+    while (rest % 5 === 0) {
+      rest /= 5
+      machtVijf++
+    }
+    if (rest !== 1) return heel
+    const decimalen = Math.max(machtTwee, machtVijf)
+    const factor = 10 ** decimalen / kNoemer
+    const totaal = String((geheel * kNoemer + kTeller) * factor).padStart(decimalen + 1, '0')
+    return `${totaal.slice(0, -decimalen)}.${totaal.slice(-decimalen)}`
+  })
+}
+
 export function normalizeAnswer(raw: string): string {
-  const zonderOpmaak = raw
-    .toLowerCase()
-    .replace(/\s+/g, '')
+  const zonderOpmaak = gemengdGetalNaarDecimaal(raw.toLowerCase().replace(/\s+/g, ''))
     // x², x³ en x⁴ zijn dezelfde macht als x^2, x^3 en x^4.
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
