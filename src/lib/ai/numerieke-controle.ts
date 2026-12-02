@@ -21,6 +21,7 @@ type Node =
   | { type: 'neg'; arg: Node }
   | { type: 'bin'; op: '+' | '-' | '*' | '/'; left: Node; right: Node }
   | { type: 'pow'; base: Node; exp: Node }
+  | { type: 'root'; base: Node; index: Node }
   | { type: 'call'; name: string; args: Node[] }
 
 const FUNCTIES = [
@@ -302,7 +303,7 @@ class Parser {
           if (!index || this.volgende()?.type !== 'rbracket') return null
           const arg = this.functieArgument()
           if (!arg) return null
-          return { type: 'pow', base: arg, exp: { type: 'bin', op: '/', left: { type: 'num', value: 1 }, right: index } }
+          return { type: 'root', base: arg, index }
         }
         const arg = this.functieArgument()
         if (!arg) return null
@@ -410,6 +411,9 @@ function vrijeVariabelen(node: Node, verzameling: Set<string> = new Set()): Set<
     case 'pow':
       vrijeVariabelen(node.base, verzameling)
       return vrijeVariabelen(node.exp, verzameling)
+    case 'root':
+      vrijeVariabelen(node.base, verzameling)
+      return vrijeVariabelen(node.index, verzameling)
     case 'bin':
       vrijeVariabelen(node.left, verzameling)
       return vrijeVariabelen(node.right, verzameling)
@@ -436,6 +440,23 @@ function evalueer(node: Node, waarden: Record<string, number>): number {
       const exp = evalueer(node.exp, waarden)
       const resultaat = Math.pow(basis, exp)
       if (!Number.isFinite(resultaat)) throw new Error('macht buiten domein')
+      return resultaat
+    }
+    case 'root': {
+      const basis = evalueer(node.base, waarden)
+      const index = evalueer(node.index, waarden)
+      if (index === 0) throw new Error('nulde-machtswortel buiten domein')
+      if (basis < 0) {
+        // Een oneven machtswortel van een negatief getal bestaat gewoon
+        // (bijv. de derdemachtswortel van -8 is -2), maar Math.pow geeft
+        // NaN bij een negatief grondtal met een niet-geheel exponent.
+        if (!Number.isInteger(index) || index % 2 === 0) {
+          throw new Error('machtswortel buiten domein')
+        }
+        return -Math.pow(-basis, 1 / index)
+      }
+      const resultaat = Math.pow(basis, 1 / index)
+      if (!Number.isFinite(resultaat)) throw new Error('machtswortel buiten domein')
       return resultaat
     }
     case 'bin': {
