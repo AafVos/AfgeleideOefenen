@@ -8,6 +8,7 @@ import {
 import { blokkenVanParagrafen, loadLaatsteAntwoorden } from '@/lib/practice/chapter-overview'
 import { oefenIndeling } from '@/lib/practice/oefenen-indeling'
 import { canoniek, nietIndexeren } from '@/lib/seo'
+import { gooiAlsFout } from '@/lib/supabase/fouten'
 import { getCurrentProfile } from '@/lib/supabase/request-cache'
 import { requireUser } from '@/lib/supabase/require-user'
 import { createClient } from '@/lib/supabase/server'
@@ -63,13 +64,13 @@ export default async function DashboardPage() {
   const [
     t,
     profile,
-    { data: chapters },
-    { data: topics },
-    { data: paragraphs },
-    { data: blocks },
-    { data: clusters },
-    { data: progressRows },
-    { data: recenteSessies },
+    { data: chapters, error: chaptersError },
+    { data: topics, error: topicsError },
+    { data: paragraphs, error: paragraphsError },
+    { data: blocks, error: blocksError },
+    { data: clusters, error: clustersError },
+    { data: progressRows, error: progressError },
+    { data: recenteSessies, error: recenteSessiesError },
     tellingPerDag,
     antwoordTotaal,
     goedTotaal,
@@ -140,6 +141,20 @@ export default async function DashboardPage() {
     // makkelijkste opgave van die soort som.
     loadLaatsteAntwoorden(supabase).catch(() => new Map<string, boolean>()),
   ])
+
+  // Gaat één van deze queries mis (timeout, RLS-fout, storing), dan gooit
+  // gooiAlsFout een Error die src/app/error.tsx opvangt: dat logt hem
+  // (console.error) en toont een nette Nederlandse foutmelding, in plaats
+  // van dat de leerling stilletjes een halfleeg dashboard te zien krijgt.
+  gooiAlsFout(chaptersError)
+  gooiAlsFout(topicsError)
+  gooiAlsFout(paragraphsError)
+  gooiAlsFout(blocksError)
+  gooiAlsFout(clustersError)
+  gooiAlsFout(progressError)
+  gooiAlsFout(recenteSessiesError)
+  gooiAlsFout(antwoordTotaal.error)
+  gooiAlsFout(goedTotaal.error)
 
   const gekozenNaam = profile?.username?.trim()
   const oudeNaam = profile?.display_name?.trim().split(/\s+/)[0]?.trim()
