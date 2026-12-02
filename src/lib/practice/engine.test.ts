@@ -327,6 +327,20 @@ describe('answersMatch', () => {
     expect(answersMatch('', '-x^2')).toBe(false)
   })
 
+  // De afgeleide van 1/x is -1/x^2, en die schrijft een leerling soms als
+  // -x^-2. Beide vormen horen hetzelfde te rekenen, ook gemengd met een
+  // gewone macht en in een andere volgorde.
+  it('rekent een negatieve macht hetzelfde als een breuk met die macht in de noemer', () => {
+    expect(answersMatch('-1/x^2', '-x^-2')).toBe(true)
+    expect(answersMatch('x^2-x^-2', '-x^-2+x^2')).toBe(true)
+    expect(answersMatch('1/x^3', 'x^-3')).toBe(true)
+    expect(answersMatch('-2/x^2', '-2x^-2')).toBe(true)
+
+    expect(answersMatch('-1/x^2', 'x^-2')).toBe(false)
+    expect(answersMatch('1/x^2', '1/x^3')).toBe(false)
+    expect(answersMatch('x^-2', 'x^-3')).toBe(false)
+  })
+
   // Zes opgaven hadden LaTeX in het antwoordveld. Een leerling typt (1/2) en pi.
   // Die vorm telt goed zonder de AI-controle. De breukknop, (1)/(2), blijft
   // een aparte schrijfwijze: die staat bij de opgave, niet in deze regel.
