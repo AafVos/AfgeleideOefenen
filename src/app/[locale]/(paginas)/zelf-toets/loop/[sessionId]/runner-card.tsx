@@ -55,6 +55,10 @@ export function TestRunnerCard({
   const [submitting, setSubmitting] = useState(false)
   const [answer, setAnswer] = useState('')
   const [state, setState] = useState<State>({ phase: 'input', error: null })
+  // Twee klikken vlak na elkaar: `submitting` staat dan nog op false, want
+  // React tekent pas aan het eind van de tel opnieuw en de knop is dus nog
+  // niet grijs. Een ref staat meteen goed (AFG-505, hier ook nodig: zie AFG-1042).
+  const bezigRef = useRef(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const { secondsSpent } = useTimeSpent()
 
@@ -83,8 +87,9 @@ export function TestRunnerCard({
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!answer.trim() || state.phase !== 'input') return
+    if (!answer.trim() || state.phase !== 'input' || bezigRef.current) return
 
+    bezigRef.current = true
     setSubmitting(true)
     const seconds = secondsSpent()
     startTransition(async () => {
@@ -94,6 +99,7 @@ export function TestRunnerCard({
         answer,
         seconds,
       )
+      bezigRef.current = false
       setSubmitting(false)
       if (result.kind === 'error') {
         setState({ phase: 'input', error: result.message })
