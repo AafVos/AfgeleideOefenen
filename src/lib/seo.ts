@@ -80,6 +80,41 @@ export function nietIndexeren(): Metadata['robots'] {
   return { index: false, follow: true }
 }
 
+/** Eén vraag/antwoord-paar voor een FAQPage-schema. */
+export type FaqVraagAntwoord = { vraag: string; antwoord: string }
+
+/**
+ * Het FAQPage-schema van een pagina met veelgestelde vragen.
+ *
+ * `adres` is het eigen adres van de pagina (zie `paginaAdres`), `idSuffix`
+ * het anker achter de `#` in het `@id` (bijvoorbeeld `veelgestelde-vragen`
+ * of `antwoord`).
+ */
+export function faqSchema(adres: string, idSuffix: string, items: FaqVraagAntwoord[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${adres}#${idSuffix}`,
+    url: adres,
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.vraag,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.antwoord,
+      },
+    })),
+  }
+}
+
+/**
+ * De geëscapete JSON voor een `<script type="application/ld+json">`-tag.
+ * Zonder deze escape kan `</script>` in de tekst de tag vroegtijdig sluiten.
+ */
+export function jsonLdMarkup(schema: object): string {
+  return JSON.stringify(schema).replace(/</g, '\\u003c')
+}
+
 /**
  * Het deel-kaartje van één openbare pagina: titel, korte tekst en hetzelfde
  * adres als de canonieke link. Zonder dit veld toont een gedeelde link de

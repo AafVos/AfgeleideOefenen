@@ -14,7 +14,7 @@ import {
   QUOTIENTREGEL_VOORBEELDEN,
   QUOTIENTREGEL_ZOEKTITEL,
 } from '@/content/theory/quotientregel'
-import { canoniek, deelkaart, paginaAdres } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { WiskundeMetAafVideos } from '@/components/wiskunde-met-aaf-videos'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
@@ -43,28 +43,13 @@ export default async function QuotientregelPage({
 }) {
   const { locale } = await params
   const adres = paginaAdres(locale, QUOTIENTREGEL_PAD)
-  const faqKaartje = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${adres}#veelgestelde-vragen`,
-    url: adres,
-    mainEntity: QUOTIENTREGEL_FAQ.map((item) => ({
-      '@type': 'Question',
-      name: item.vraag,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.antwoord,
-      },
-    })),
-  }
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', QUOTIENTREGEL_FAQ)
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqKaartje).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
       />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{QUOTIENTREGEL_TITEL}</h1>

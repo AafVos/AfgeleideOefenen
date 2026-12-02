@@ -14,7 +14,7 @@ import {
   PRODUCTREGEL_VOORBEELDEN,
   PRODUCTREGEL_ZOEKTITEL,
 } from '@/content/theory/productregel'
-import { canoniek, deelkaart, paginaAdres } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
 
@@ -42,28 +42,13 @@ export default async function ProductregelPage({
 }) {
   const { locale } = await params
   const adres = paginaAdres(locale, PRODUCTREGEL_PAD)
-  const faqKaartje = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${adres}#veelgestelde-vragen`,
-    url: adres,
-    mainEntity: PRODUCTREGEL_FAQ.map((item) => ({
-      '@type': 'Question',
-      name: item.vraag,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.antwoord,
-      },
-    })),
-  }
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', PRODUCTREGEL_FAQ)
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqKaartje).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
       />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{PRODUCTREGEL_TITEL}</h1>

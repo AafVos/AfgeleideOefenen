@@ -20,7 +20,7 @@ import {
 } from '@/content/voorbeelden'
 import { Link } from '@/i18n/navigation'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
-import { canoniek, deelkaart, paginaAdres } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 
 import { Uitwerking } from './uitwerking'
 
@@ -63,44 +63,19 @@ export default async function VoorbeeldPage({ params }: PageProps) {
     .map((naam) => getVoorbeeld(naam))
     .filter((item) => item !== null)
 
-  const mainEntity = [
-    {
-      '@type': 'Question',
-      name: voorbeeld.kop,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: voorbeeld.antwoordTekst,
-      },
-    },
+  const faqItems = [
+    { vraag: voorbeeld.kop, antwoord: voorbeeld.antwoordTekst },
     ...(voorbeeld.faqUitgebreid
-      ? [
-          {
-            '@type': 'Question',
-            name: voorbeeldOefenVraag(voorbeeld),
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: voorbeeld.omschrijving,
-            },
-          },
-        ]
+      ? [{ vraag: voorbeeldOefenVraag(voorbeeld), antwoord: voorbeeld.omschrijving }]
       : []),
   ]
-
-  const kaartje = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${adres}#antwoord`,
-    url: adres,
-    mainEntity,
-  }
+  const kaartje = faqSchema(adres, 'antwoord', faqItems)
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(kaartje).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(kaartje) }}
       />
       <div className="mx-auto max-w-3xl px-4 py-12">
         <p className="text-sm font-medium uppercase tracking-wider text-accent">Voorbeeld</p>
