@@ -477,6 +477,40 @@ describe('checkWrongAnswerNew met een antwoord van Gemini', () => {
     })
   })
 
+  it('overrult Gemini bij een gemengd getal als 7(1)/(2) dat een ander getal is (AFG-1031)', async () => {
+    // 7(1)/(2) direct achter het cijfer is een vermenigvuldiging: 7 keer een
+    // half is 3,5, niet het bedoelde gemengde getal 7½. Migratie 0066 haalde
+    // deze schrijfwijze daarom al weg als foute alternatieve notatie.
+    const rij = zetVraag({
+      latex_body: 'f(x) = \\tfrac{1}{2}x^3 + 2x^2(x - 4) + 6',
+      answer: '7,5x^2 - 16x',
+      answer_alternatives: [],
+    })
+    gemini.generateJson.mockResolvedValueOnce({
+      ok: true,
+      raw: '{}',
+      data: {
+        is_mathematically_correct: true,
+        category: '',
+        error_explanation: '',
+        solution_steps: [],
+      },
+    })
+
+    const result = await checkWrongAnswerNew(db, 'q1', '7(1)/(2)x^(2)-16x')
+
+    expect(result).toMatchObject({
+      isMathematicallyCorrect: false,
+      fromCache: false,
+    })
+    expect(rij.answer_alternatives).toEqual([])
+    expect(fouteAntwoorden).toHaveLength(1)
+    expect(fouteAntwoorden[0]).toMatchObject({
+      question_id: 'q1',
+      wrong_answer: '7(1)/(2)x^(2)-16x',
+    })
+  })
+
   it('slaat geen stappenplan op als het antwoord wiskundig goed is', async () => {
     const rij = zetVraag({ answer: '-x^-2', latex_body: 'f(x) = x^{-1}' })
     gemini.generateJson.mockResolvedValueOnce({

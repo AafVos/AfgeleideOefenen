@@ -25,6 +25,41 @@ describe('controleerNumeriekeEquivalentie — de drie gevonden fouten', () => {
   })
 })
 
+// =====================================================================
+// AFG-1031: een leerling typt een gemengd getal als "7(1)/(2)" (bedoeld:
+// 7½), maar direct achter een cijfer betekent "(a)/(b)" hier een
+// vermenigvuldiging: 7(1)/(2) is 7 keer een half, dus 3,5 — niet 7,5. Dat is
+// dezelfde reden waarom migratie 0066 deze schrijfwijzen als foute
+// alternatieven heeft weggehaald. Dit vangnet (AFG-1029) moet ze dus ook
+// als 'ongelijk' zien, ook al zegt de AI soms "correct".
+// =====================================================================
+
+describe('controleerNumeriekeEquivalentie — gemengd getal als 7(1)/(2) (AFG-1031)', () => {
+  it('1(1)/(2)sqrt(x) is niet hetzelfde als 1,5*sqrt(x)', () => {
+    expect(controleerNumeriekeEquivalentie('1(1)/(2)sqrt(x)', '1,5*sqrt(x)')).toBe('ongelijk')
+  })
+
+  it('2(1)/(2)xsqrt(x) is niet hetzelfde als 2,5*x*sqrt(x)', () => {
+    expect(controleerNumeriekeEquivalentie('2(1)/(2)xsqrt(x)', '2,5*x*sqrt(x)')).toBe('ongelijk')
+  })
+
+  it('3(1)/(2)x^(2)sqrt(x) is niet hetzelfde als 3,5*x^2*sqrt(x)', () => {
+    expect(controleerNumeriekeEquivalentie('3(1)/(2)x^(2)sqrt(x)', '3,5*x^2*sqrt(x)')).toBe(
+      'ongelijk',
+    )
+  })
+
+  it('3(1)/(2)x^(2)sqrt(x)-6x is niet hetzelfde als 3,5*x^2*sqrt(x) - 6x', () => {
+    expect(
+      controleerNumeriekeEquivalentie('3(1)/(2)x^(2)sqrt(x)-6x', '3,5*x^2*sqrt(x) - 6x'),
+    ).toBe('ongelijk')
+  })
+
+  it('7(1)/(2)x^(2)-16x is niet hetzelfde als 7,5x^2 - 16x', () => {
+    expect(controleerNumeriekeEquivalentie('7(1)/(2)x^(2)-16x', '7,5x^2 - 16x')).toBe('ongelijk')
+  })
+})
+
 describe('controleerNumeriekeEquivalentie — blijft "gelijk" of "onbekend" voor echt goede antwoorden', () => {
   it('herkent dezelfde veelterm, anders geschreven', () => {
     expect(controleerNumeriekeEquivalentie('54x^5-18x^2', '2 \\cdot 9x^2(3x^3 - 1)')).toBe('gelijk')
