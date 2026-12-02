@@ -14,6 +14,8 @@
 //    van nieuw naar oud op en stoppen we pas als de reeks vaststaat.
 // =====================================================================
 
+import { gooiAlsFout } from '@/lib/supabase/fouten'
+
 const NEDERLAND = 'Europe/Amsterdam'
 
 const nederlandseKlok = new Intl.DateTimeFormat('en-CA', {
@@ -135,7 +137,7 @@ export const ANTWOORDEN_PER_KEER = 500
 const MAX_PAGINAS = 100
 
 type AntwoordRij = { answered_at: string }
-type Pagina = { data: AntwoordRij[] | null }
+type Pagina = { data: AntwoordRij[] | null; error: { message: string } | null }
 
 /**
  * Telt per dag hoeveel antwoorden er zijn, van nieuw naar oud.
@@ -144,6 +146,10 @@ type Pagina = { data: AntwoordRij[] | null }
  * antwoord vooraan. We stoppen zodra er genoeg bekend is: de balkjes tot
  * en met `oudsteBalkje` zijn gevuld én de reeks staat vast. Een leerling
  * met duizenden antwoorden haalt zo meestal maar één pagina op.
+ *
+ * Gaat een pagina mis, dan gooit dit net als de andere dashboardqueries
+ * (zie AFG-1045): de leerling krijgt de bestaande foutpagina te zien in
+ * plaats van een stilletjes te lage "Dagen op rij".
  */
 export async function telOefendagen(
   haalPagina: (van: number, tot: number) => PromiseLike<Pagina>,
@@ -154,7 +160,8 @@ export async function telOefendagen(
   const perDag = new Map<string, number>()
   for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) {
     const van = pagina * perKeer
-    const { data } = await haalPagina(van, van + perKeer - 1)
+    const { data, error } = await haalPagina(van, van + perKeer - 1)
+    gooiAlsFout(error)
     if (!data || data.length === 0) break
 
     let oudsteGezien = ''

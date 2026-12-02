@@ -159,6 +159,7 @@ function nepDatabase(momenten: string[]) {
         data: nieuwsteEerst
           .slice(van, tot + 1)
           .map((answered_at) => ({ answered_at })),
+        error: null,
       })
     },
   }
@@ -208,10 +209,20 @@ describe('telOefendagen', () => {
 
   it('geeft een lege telling als er nog nooit geoefend is', async () => {
     const perDag = await telOefendagen(
-      () => Promise.resolve({ data: [] }),
+      () => Promise.resolve({ data: [], error: null }),
       '2026-07-01',
       '2026-06-18',
     )
     expect(perDag.size).toBe(0)
+  })
+
+  it('gooit door bij een Supabase-foutmelding in plaats van stil te stoppen', async () => {
+    await expect(
+      telOefendagen(
+        () => Promise.resolve({ data: null, error: { message: 'storing' } }),
+        '2026-07-01',
+        '2026-06-18',
+      ),
+    ).rejects.toThrow('storing')
   })
 })
