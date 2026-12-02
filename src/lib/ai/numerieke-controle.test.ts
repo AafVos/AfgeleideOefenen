@@ -92,3 +92,48 @@ describe('controleerNumeriekeEquivalentie — blijft "gelijk" of "onbekend" voor
     expect(controleerNumeriekeEquivalentie('q+t', 't+q')).toBe('onbekend')
   })
 })
+
+// =====================================================================
+// AFG-1044: de n-de machtswortel (\sqrt[n]{...}) en \log komen wel voor in
+// echte opgaven (o.a. afgeleiden van derdemachtswortels), maar werden niet
+// getest. Een oneven machtswortel van een negatief grondtal bestaat gewoon
+// (de derdemachtswortel van -8 is -2) en moet dus ook op een negatief
+// steekproefpunt vergeleken worden, niet stilzwijgend worden overgeslagen.
+// =====================================================================
+
+describe('controleerNumeriekeEquivalentie — n-de machtswortel \\sqrt[n]{...} (AFG-1044)', () => {
+  it('herkent dezelfde derdemachtswortel, anders geschreven', () => {
+    expect(controleerNumeriekeEquivalentie('\\sqrt[3]{x}', '\\sqrt[3]{x}')).toBe('gelijk')
+    expect(controleerNumeriekeEquivalentie('\\sqrt[3]{8x}', '2*\\sqrt[3]{x}')).toBe('gelijk')
+  })
+
+  it('rekent een derdemachtswortel van een negatief grondtal goed (-8 -> -2)', () => {
+    expect(controleerNumeriekeEquivalentie('\\sqrt[3]{-8}', '-2')).toBe('gelijk')
+  })
+
+  it('ziet het verschil tussen een derde- en een vierdemachtswortel, ook bij een negatief grondtal', () => {
+    expect(controleerNumeriekeEquivalentie('\\sqrt[3]{x}', '\\sqrt[4]{x}')).toBe('ongelijk')
+  })
+
+  it('een verkeerde factor onder een derdemachtswortel is echt fout', () => {
+    expect(controleerNumeriekeEquivalentie('\\sqrt[3]{x}', '\\sqrt[3]{2x}')).toBe('ongelijk')
+  })
+
+  it('geeft "onbekend" voor een vierdemachtswortel (even index) van een negatief grondtal, in plaats van af te keuren', () => {
+    expect(controleerNumeriekeEquivalentie('\\sqrt[4]{-8}', '\\sqrt[4]{-8}')).toBe('onbekend')
+  })
+})
+
+describe('controleerNumeriekeEquivalentie — \\log (AFG-1044)', () => {
+  it('herkent dezelfde uitdrukking met \\log, anders geschreven', () => {
+    expect(controleerNumeriekeEquivalentie('\\log(100x)', '2+\\log(x)')).toBe('gelijk')
+  })
+
+  it('ziet het verschil tussen \\log en \\ln', () => {
+    expect(controleerNumeriekeEquivalentie('\\log(x)', '\\ln(x)')).toBe('ongelijk')
+  })
+
+  it('geeft "onbekend" voor \\log van een negatief getal, in plaats van af te keuren', () => {
+    expect(controleerNumeriekeEquivalentie('\\log(-x)', '\\log(-x)')).toBe('onbekend')
+  })
+})
