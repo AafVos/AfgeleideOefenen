@@ -103,12 +103,8 @@ function splitsVelden(tupleInhoud: string): string[] {
   while (i < tupleInhoud.length) {
     const ch = tupleInhoud[i]
     if (!inString && ch === '$') {
-      const m = /^\$([a-zA-Z_][a-zA-Z0-9_]*)\$/.exec(tupleInhoud.slice(i))
-      if (m) {
-        const sluit = `$${m[1]}$`
-        const eind = tupleInhoud.indexOf(sluit, i + m[0].length)
-        if (eind === -1) throw new Error(`Ongesloten dollar-quote $${m[1]}$`)
-        const einde = eind + sluit.length
+      const einde = leesDollarQuote(tupleInhoud, i)
+      if (einde !== null) {
         huidig += tupleInhoud.slice(i, einde)
         i = einde
         continue
