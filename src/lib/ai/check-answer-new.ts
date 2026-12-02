@@ -4,6 +4,7 @@ import type { Database } from '@/lib/supabase/types'
 import { normalizeAnswer } from '@/lib/practice/engine'
 
 import { generateJson, type GeminiJsonResponse, type GeminiSchema } from './gemini'
+import { controleerNumeriekeEquivalentie } from './numerieke-controle'
 import { buildCheckAnswerPromptNew } from './prompts'
 import { aiCheckIsStubbed, stubCheckAnswerJson } from './stub'
 
@@ -141,7 +142,16 @@ export async function checkWrongAnswerNew(
       )
   if (!ai.ok) return { error: ai.error }
 
-  const isMathematicallyCorrect = ai.data.is_mathematically_correct === true
+  // Vangnet (AFG-1029): een AI die "correct" zegt terwijl een eigen,
+  // onafhankelijke berekening op meerdere punten een ander getal oplevert,
+  // wordt overruled. Twijfel ('onbekend', bijvoorbeeld bij sin/cos/ln waar
+  // geen uitspraak over te doen is) verandert niets: dit mag nooit een écht
+  // goed antwoord alsnog fout maken.
+  const aiZegtCorrect = ai.data.is_mathematically_correct === true
+  const numeriekOngelijk =
+    aiZegtCorrect &&
+    controleerNumeriekeEquivalentie(studentAnswer, question.answer) === 'ongelijk'
+  const isMathematicallyCorrect = aiZegtCorrect && !numeriekOngelijk
   const explanation = isMathematicallyCorrect
     ? ''
     : (ai.data.error_explanation ?? '').toString().trim() ||
