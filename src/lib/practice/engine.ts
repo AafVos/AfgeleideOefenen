@@ -341,19 +341,25 @@ function zelfdeLijn(a: string, b: string): boolean {
 type MachtTerm = { macht: number; coeff: Breuk }
 
 function metMacht(coeff: Breuk | null, macht: number): MachtTerm | null {
-  if (!coeff || !Number.isInteger(macht) || macht < 0 || macht > 12) return null
+  if (!coeff || !Number.isInteger(macht) || macht < -12 || macht > 12) return null
   return { coeff, macht }
 }
 
 /**
  * Eén term van een veelterm, zonder het teken ervoor.
- * `2x^3`, `(1/2)x^3`, `x^3/2`, `3x/2` en `8`.
+ * `2x^3`, `(1/2)x^3`, `x^3/2`, `3x/2`, `8`, en een negatieve macht zoals
+ * `x^-2` of `1/x^2` (dezelfde macht, andere schrijfwijze).
  * `1/2x^2` slaan we over: dat toont de site als een breuk met `2x^2` onder de streep.
  */
 function leesOngetekendeMacht(body: string): MachtTerm | null {
   if (/^\d+\/\d+x/.test(body)) return null
 
-  const gedeeldeMacht = /^\((-?)x\^(\d+)\)\/(\d+)$/.exec(body)
+  const getalOverXMacht = /^(\d+(?:\.\d+)?)\/x(?:\^(-?\d+))?$/.exec(body)
+  if (getalOverXMacht) {
+    return metMacht(leesGetal(getalOverXMacht[1]), -(getalOverXMacht[2] ? Number(getalOverXMacht[2]) : 1))
+  }
+
+  const gedeeldeMacht = /^\((-?)x\^(-?\d+)\)\/(\d+)$/.exec(body)
   if (gedeeldeMacht) {
     return metMacht(
       breuk(gedeeldeMacht[1] === '-' ? -1 : 1, Number(gedeeldeMacht[3])),
@@ -361,12 +367,12 @@ function leesOngetekendeMacht(body: string): MachtTerm | null {
     )
   }
 
-  const breukX = /^\((-?\d+)\/(-?\d+)\)x(?:\^(\d+))?$/.exec(body)
+  const breukX = /^\((-?\d+)\/(-?\d+)\)x(?:\^(-?\d+))?$/.exec(body)
   if (breukX) {
     return metMacht(breuk(Number(breukX[1]), Number(breukX[2])), breukX[3] ? Number(breukX[3]) : 1)
   }
 
-  const breukKnopX = /^\((-?\d+)\)\/\((-?\d+)\)x(?:\^(\d+))?$/.exec(body)
+  const breukKnopX = /^\((-?\d+)\)\/\((-?\d+)\)x(?:\^(-?\d+))?$/.exec(body)
   if (breukKnopX) {
     return metMacht(
       breuk(Number(breukKnopX[1]), Number(breukKnopX[2])),
@@ -382,15 +388,15 @@ function leesOngetekendeMacht(body: string): MachtTerm | null {
     return metMacht(breuk(Number(breukKnopConstant[1]), Number(breukKnopConstant[2])), 0)
   }
 
-  const haakjesX = /^\((-?\d+(?:\.\d+)?)\)x(?:\^(\d+))?$/.exec(body)
+  const haakjesX = /^\((-?\d+(?:\.\d+)?)\)x(?:\^(-?\d+))?$/.exec(body)
   if (haakjesX) {
     return metMacht(metTeken(haakjesX[1]), haakjesX[2] ? Number(haakjesX[2]) : 1)
   }
 
-  const factorMacht = /^(\d+(?:\.\d+)?)\(x\^(\d+)\)$/.exec(body)
+  const factorMacht = /^(\d+(?:\.\d+)?)\(x\^(-?\d+)\)$/.exec(body)
   if (factorMacht) return metMacht(leesGetal(factorMacht[1]), Number(factorMacht[2]))
 
-  const getalX = /^(\d+(?:\.\d+)?)x(?:\^(\d+))?(?:\/(\d+))?$/.exec(body)
+  const getalX = /^(\d+(?:\.\d+)?)x(?:\^(-?\d+))?(?:\/(\d+))?$/.exec(body)
   if (getalX) {
     const basis = leesGetal(getalX[1])
     const noemer = getalX[3] ? Number(getalX[3]) : 1
@@ -398,7 +404,7 @@ function leesOngetekendeMacht(body: string): MachtTerm | null {
     return metMacht(coeff, getalX[2] ? Number(getalX[2]) : 1)
   }
 
-  const alleenX = /^x(?:\^(\d+))?(?:\/(\d+))?$/.exec(body)
+  const alleenX = /^x(?:\^(-?\d+))?(?:\/(\d+))?$/.exec(body)
   if (alleenX) {
     const noemer = alleenX[2] ? Number(alleenX[2]) : 1
     return metMacht(noemer === 0 ? null : breuk(1, noemer), alleenX[1] ? Number(alleenX[1]) : 1)
@@ -524,16 +530,16 @@ function veeltermSleutel(genormaliseerd: string): string | null {
   }
 
   const delen: string[] = []
-  let hoogste = -1
+  let heeftGeldigeMacht = false
   for (const macht of [...coeffs.keys()].sort((a, b) => b - a)) {
     const coeff = coeffs.get(macht)
     if (!coeff || coeff.n === 0) continue
-    if (macht > hoogste) hoogste = macht
+    // Macht 2 of hoger, of een negatieve macht (`x^-2`, `1/x^2`), hoort hier thuis.
+    // Macht 0 of 1 alleen is een lijn of een kaal getal, en die heeft zijn eigen sleutel.
+    if (macht >= 2 || macht < 0) heeftGeldigeMacht = true
     delen.push(`${macht}=${breukSleutel(coeff)}`)
   }
-  // Na samenvoegen moet er een macht 2 of hoger overblijven.
-  // Anders is het een lijn, en die heeft zijn eigen sleutel.
-  if (hoogste < 2) return null
+  if (!heeftGeldigeMacht) return null
   return delen.join(';')
 }
 
