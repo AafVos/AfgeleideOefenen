@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import { isUniekeSleutelFout } from './fouten'
+import { gooiAlsFout, isUniekeSleutelFout } from './fouten'
+
+describe('gooiAlsFout', () => {
+  it('gooit een Error met de Supabase-foutmelding', () => {
+    // Zo'n fout op bijvoorbeeld de chapters-query van het dashboard mag niet
+    // stilletjes tot een leeg dashboard leiden: hij moet de pagina laten
+    // crashen zodat src/app/error.tsx hem logt en een foutmelding toont.
+    expect(() => gooiAlsFout({ message: 'storing bij Supabase' })).toThrowError(
+      'storing bij Supabase',
+    )
+  })
+
+  it('doet niets als er geen fout is', () => {
+    expect(() => gooiAlsFout(null)).not.toThrow()
+  })
+})
 
 describe('isUniekeSleutelFout', () => {
   it('herkent Postgres-foutcode 23505', () => {
