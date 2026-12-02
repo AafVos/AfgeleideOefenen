@@ -130,7 +130,13 @@ function gemengdGetalNaarDecimaal(s: string): string {
 }
 
 export function normalizeAnswer(raw: string): string {
-  const zonderOpmaak = gemengdGetalNaarDecimaal(raw.toLowerCase().replace(/\s+/g, ''))
+  const zonderOpmaak = gemengdGetalNaarDecimaal(
+    raw
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      // Het unicode-teken π is hetzelfde als pi en \pi.
+      .replace(/π/g, 'pi'),
+  )
     // x², x³ en x⁴ zijn dezelfde macht als x^2, x^3 en x^4.
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
