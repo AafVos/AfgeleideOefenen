@@ -15,7 +15,16 @@ function IconPlayGroot() {
  * miniatuur, geen iframe, dus geen cookies of scripts van YouTube. Pas na de
  * klik verschijnt het echte, geëmbedde filmpje, via youtube-nocookie.com.
  */
-export function YoutubeInsluiting({ videoId, titel }: { videoId: string; titel: string }) {
+export function YoutubeInsluiting({
+  videoId,
+  titel,
+  prioriteit = false,
+}: {
+  videoId: string
+  titel: string
+  /** Zet voor de eerste, boven de vouw zichtbare video: laadt de miniatuur meteen in plaats van lazy. */
+  prioriteit?: boolean
+}) {
   const [geladen, setGeladen] = useState(false)
 
   if (geladen) {
@@ -42,7 +51,8 @@ export function YoutubeInsluiting({ videoId, titel }: { videoId: string; titel: 
       <img
         src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
         alt=""
-        loading="lazy"
+        loading={prioriteit ? 'eager' : 'lazy'}
+        fetchPriority={prioriteit ? 'high' : 'auto'}
         className="absolute inset-0 size-full object-cover"
       />
       <span className="absolute inset-0 bg-black/20 transition group-hover:bg-black/30" />
