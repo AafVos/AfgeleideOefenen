@@ -230,6 +230,24 @@ describe('answersMatch', () => {
     expect(answersMatch('2.5', '5/2', tweeenhalf)).toBe(true)
   })
 
+  // AFG-1068: de breukknop zet ook haakjes om een wortel of een andere
+  // algebraïsche teller/noemer, bijvoorbeeld (2)/(sqrt(x)). Anders dan bij
+  // een kale getalbreuk hierboven is dat altijd hetzelfde als zonder die
+  // buitenste haakjes, dus dat hoeft niet bij elke vraag in de alternatives.
+  it('rekent de breukknop om een wortel of algebraïsche breuk goed, ook zonder alternatives', () => {
+    expect(answersMatch('(2)/(sqrt(x))', '2/sqrt(x)')).toBe(true)
+    expect(answersMatch('(x)/(sqrt(x^(2)+4))', 'x/sqrt(x^2 + 4)')).toBe(true)
+    expect(answersMatch('(x)/(sqrt(x^2+4))', 'x/sqrt(x^2 + 4)')).toBe(true)
+    expect(answersMatch('(2x)/(3)', '2x/3')).toBe(true)
+    expect(answersMatch('(2)/(3x)', '2/3x')).toBe(true)
+
+    // Een kale getalbreuk blijft hetzelfde als eerder in dit bestand.
+    expect(answersMatch('(3)/(2)', '3/2')).toBe(false)
+    // Staat er nog iets achter de haakjes, dan blijft dat de aparte
+    // schrijfwijze die hierboven al apart getest wordt.
+    expect(answersMatch('(1)/(2)cos(x)', 'cos(x)/2')).toBe(false)
+  })
+
   it('haalt geen langere formule of losse letter weg', () => {
     expect(answersMatch("f'(x) = 2", '2')).toBe(false)
     expect(answersMatch('2x', '2')).toBe(false)

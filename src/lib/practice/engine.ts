@@ -91,6 +91,62 @@ function haalEenheidWeg(s: string): string {
   return s.slice(0, gevonden.index)
 }
 
+/**
+ * Ontleedt `(teller)/(noemer)` als dat de hele uitdrukking is: teller en
+ * noemer staan allebei tussen een eigen paar haakjes dat precies op het eind
+ * sluit. Staat er iets achter de laatste haakjes (`(1)/(2)x`) of sluiten de
+ * haakjes niet in één keer het hele deel af, dan is het geen breukknop-vorm
+ * en geeft dit null.
+ */
+function ontleedHaakjesBreuk(s: string): { teller: string; noemer: string } | null {
+  if (s[0] !== '(') return null
+  let diepte = 0
+  let sluit = -1
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '(') diepte++
+    else if (s[i] === ')') {
+      diepte--
+      if (diepte === 0) {
+        sluit = i
+        break
+      }
+    }
+  }
+  if (sluit === -1 || s[sluit + 1] !== '/' || s[sluit + 2] !== '(' || s[s.length - 1] !== ')') {
+    return null
+  }
+  const teller = s.slice(1, sluit)
+  const noemerDeel = s.slice(sluit + 2)
+  let diepte2 = 0
+  for (let j = 0; j < noemerDeel.length; j++) {
+    if (noemerDeel[j] === '(') diepte2++
+    else if (noemerDeel[j] === ')') {
+      diepte2--
+      if (diepte2 === 0 && j !== noemerDeel.length - 1) return null
+    }
+  }
+  if (diepte2 !== 0) return null
+  const noemer = noemerDeel.slice(1, -1)
+  if (!teller || !noemer) return null
+  return { teller, noemer }
+}
+
+const KAAL_GETAL = /^\d+(\.\d+)?$/
+
+/**
+ * Haalt de buitenste haakjes van de breukknop (`(teller)/(noemer)`) weg,
+ * behalve bij een kale getalbreuk zoals `(3)/(2)`: die blijft bewust
+ * ongelijk aan `3/2` zonder answer_alternatives (zie engine.test.ts). Bij een
+ * algebraïsche breuk — met een letter, een wortel, een macht, ... — zet de
+ * breukknop dezelfde overbodige haakjes neer, en die strippen we wel.
+ */
+function haalBreukHaakjesWeg(s: string): string {
+  const ontleed = ontleedHaakjesBreuk(s)
+  if (!ontleed) return s
+  if (KAAL_GETAL.test(ontleed.teller) && KAAL_GETAL.test(ontleed.noemer)) return s
+  return `${ontleed.teller}/${ontleed.noemer}`
+}
+
 export function normalizeAnswer(raw: string): string {
   const zonderOpmaak = raw
     .toLowerCase()
@@ -122,7 +178,7 @@ export function normalizeAnswer(raw: string): string {
     // Het opgeslagen antwoord blijft het kale getal of de kale uitdrukking.
     // Een andere termvolgorde staat hieronder.
     .replace(/^[txhy]=/, '')
-  return haalEenheidWeg(latexNaarTypwijze(zonderOpmaak))
+  return haalBreukHaakjesWeg(haalEenheidWeg(latexNaarTypwijze(zonderOpmaak)))
 }
 
 /**
