@@ -55,15 +55,20 @@ export function ProberenClient({
   const [bezig, setBezig] = useState(false)
   const [, startTransition] = useTransition()
   const invoerRef = useRef<HTMLInputElement | null>(null)
+  // Twee klikken vlak na elkaar: `bezig` staat dan nog op false, want React
+  // tekent pas aan het eind van de tel opnieuw. Een ref staat meteen goed
+  // (AFG-505, AFG-1042, hier ook nodig: AFG-1065).
+  const bezigRef = useRef(false)
 
   const opgave = opgaven[index]
   const prefix = answerPrefix(opgave?.latexBody ?? null, opgave?.answerPrefix)
   const laatste = index >= opgaven.length - 1
 
   function verstuur(opvragen: boolean) {
-    if (!opgave || fase.soort !== 'invoer' || bezig) return
+    if (!opgave || fase.soort !== 'invoer' || bezigRef.current) return
     if (!opvragen && !antwoord.trim()) return
 
+    bezigRef.current = true
     setBezig(true)
     const ingevuld = antwoord
     startTransition(async () => {
@@ -75,6 +80,7 @@ export function ProberenClient({
         antwoord: ingevuld,
         opvragen,
       })
+      bezigRef.current = false
       setBezig(false)
       if (resultaat.kind === 'melding') {
         setFase({ soort: 'invoer', melding: resultaat.tekst })
