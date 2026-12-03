@@ -25,9 +25,13 @@ export function WiskundeMetAafVideos({
   return (
     <section className={className}>
       <div className="space-y-10">
-        {videos.map((video) => (
+        {videos.map((video, index) => (
           <div key={video.id}>
-            <YoutubeInsluiting videoId={video.youtubeId} titel={video.title} />
+            <YoutubeInsluiting
+              videoId={video.youtubeId}
+              titel={video.title}
+              prioriteit={index === 0}
+            />
             <h2 className="mt-3 font-serif text-xl text-text">{video.title}</h2>
             <p className="mt-1 text-text-muted">{video.description}</p>
             <p className="mt-1 text-sm text-text-muted">
