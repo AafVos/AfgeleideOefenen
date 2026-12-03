@@ -115,6 +115,27 @@ describe('answersMatch', () => {
     ).toBe(true)
   })
 
+  it('AFG-1069: productregel met omgewisselde factoren en een overbodige 1 telt goed', () => {
+    // h2_productregel/twee_polynomen vraag 7: f(x) = (x^2 - 2)(x + 4).
+    const antwoord = '(x^2 - 2) + 2x(x + 4)'
+    const alternatieven = ['3x^2 + 8x - 2', '(x² - 2) + 2x(x + 4)']
+    expect(answersMatch('1(x^2-2)+(x+4)*2x', antwoord, alternatieven)).toBe(
+      true,
+    )
+    expect(answersMatch('1(x^(2)-2)+(x+4)*2x', antwoord, alternatieven)).toBe(
+      true,
+    )
+    // Omgewisselde termvolgorde, zonder de overbodige 1.
+    expect(answersMatch('2x(x+4)+(x^2-2)', antwoord, alternatieven)).toBe(
+      true,
+    )
+    // Een andere factor dan 1 mag niet zomaar weg, en haakjes blijven dicht:
+    // dit is herschikken, geen uitrekenen (zie "2(x - 1)" hieronder).
+    expect(answersMatch('2(x^2-2)+2x(x+4)', antwoord, alternatieven)).toBe(
+      false,
+    )
+  })
+
   it('rekent een fout antwoord fout', () => {
     expect(answersMatch('2x', '3x')).toBe(false)
     expect(answersMatch('', '3x')).toBe(false)

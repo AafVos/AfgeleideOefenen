@@ -548,6 +548,114 @@ function zelfdeVeelterm(a: string, b: string): boolean {
   return links !== null && links === veeltermSleutel(b)
 }
 
+/**
+ * Herkent een factor of monomiaal vooraan een tekst: `2x`, `x^-2`, `5/2`,
+ * `x/3`. Een kale breuk zonder x (`5/2`) mag alleen de hele factor zijn:
+ * `5/2x` toont de site als 5/(2x), niet als (5/2)x (zie de test "5/2x - 1"
+ * vs "2,5x - 1"), dus die lezen we hier niet uit elkaar.
+ */
+function leesMonomiaal(s: string): { tekst: string; macht: number; coeff: Breuk } | null {
+  const metX = /^(\d+(?:\.\d+)?)?x(?:\^(-?\d+))?(?:\/(\d+))?/.exec(s)
+  if (metX && metX[0]) {
+    const basis = metX[1] ? leesGetal(metX[1]) : breuk(1, 1)
+    const noemer = metX[3] ? Number(metX[3]) : 1
+    if (!basis || noemer === 0) return null
+    const coeff = breuk(basis.n, basis.d * noemer)
+    if (!coeff) return null
+    return { tekst: metX[0], macht: metX[2] ? Number(metX[2]) : 1, coeff }
+  }
+  const zonderX = /^(\d+(?:\.\d+)?)(?:\/(\d+))?/.exec(s)
+  if (zonderX && zonderX[0]) {
+    if (zonderX[2] && zonderX[0].length < s.length) return null
+    const basis = leesGetal(zonderX[1])
+    const noemer = zonderX[2] ? Number(zonderX[2]) : 1
+    if (!basis || noemer === 0) return null
+    const coeff = breuk(basis.n, basis.d * noemer)
+    if (!coeff) return null
+    return { tekst: zonderX[0], macht: 0, coeff }
+  }
+  return null
+}
+
+/** Splitst een term (zonder top-level + of -) in factoren: `2x(x+4)` → `['2x', '(x+4)']`. */
+function leesFactoren(body: string): string[] | null {
+  const factoren: string[] = []
+  let i = 0
+  while (i < body.length) {
+    if (body[i] === '(') {
+      let diepte = 0
+      let j = i
+      while (j < body.length) {
+        if (body[j] === '(') diepte++
+        else if (body[j] === ')') diepte--
+        j++
+        if (diepte === 0) break
+      }
+      if (diepte !== 0) return null
+      factoren.push(body.slice(i, j))
+      i = j
+      continue
+    }
+    const monomiaal = leesMonomiaal(body.slice(i))
+    if (!monomiaal) return null
+    factoren.push(monomiaal.tekst)
+    i += monomiaal.tekst.length
+  }
+  return factoren.length ? factoren : null
+}
+
+function kanoniekeMonomiaal({ macht, coeff }: { macht: number; coeff: Breuk }): string {
+  if (coeff.n === 1 && coeff.d === 1 && macht !== 0) return macht === 1 ? 'x' : `x^${macht}`
+  const coeffTekst = breukSleutel(coeff)
+  if (macht === 0) return coeffTekst
+  return macht === 1 ? `${coeffTekst}x` : `${coeffTekst}x^${macht}`
+}
+
+/**
+ * Sleutel van een som van producten, ongevoelig voor de volgorde van termen
+ * én de volgorde van factoren binnen een product (`2x(x+4)` en `(x+4)*2x`
+ * krijgen dezelfde sleutel), en een factor die precies 1 is mag weg
+ * (`1(x^2-2)` wordt hetzelfde als `(x^2-2)`). Dit rekent geen haakjes uit:
+ * `2(x-1)` blijft iets anders dan `2x-2`, want dat is uitrekenen, geen
+ * herschikken. Komt een term niet overeen met dit patroon, dan is de sleutel
+ * null en blijft de gewone vergelijking (of `zelfdeVeelterm`) gelden.
+ */
+function kanoniekeSom(s: string): string | null {
+  const termen = veeltermTermen(s)
+  if (!termen) return null
+  const kanoniekeTermen: string[] = []
+  for (const term of termen) {
+    const factoren = leesFactoren(term.body)
+    if (!factoren) return null
+    const kanoniekeFactoren: Array<string | null> = factoren.map((f) => {
+      if (f[0] === '(') {
+        const binnen = kanoniekeSom(f.slice(1, -1))
+        return binnen === null ? null : `(${binnen})`
+      }
+      const monomiaal = leesMonomiaal(f)
+      return monomiaal ? kanoniekeMonomiaal(monomiaal) : null
+    })
+    if (kanoniekeFactoren.some((f) => f === null)) return null
+    const zonderEen = (kanoniekeFactoren as string[]).filter((f) => f !== '1')
+    const finaal = zonderEen.length ? zonderEen : ['1']
+    finaal.sort()
+    kanoniekeTermen.push(`${term.teken === -1 ? '-' : '+'}${finaal.join('*')}`)
+  }
+  kanoniekeTermen.sort()
+  return kanoniekeTermen.join('')
+}
+
+function productSomSleutel(genormaliseerd: string): string | null {
+  const s = haalBuitensteHaakjesWeg(genormaliseerd)
+  if (s === '' || /[^x0-9+\-().^/]/.test(s)) return null
+  return kanoniekeSom(s)
+}
+
+function zelfdeProductSom(a: string, b: string): boolean {
+  const links = productSomSleutel(a)
+  return links !== null && links === productSomSleutel(b)
+}
+
 export function answersMatch(
   student: string,
   correct: string,
@@ -555,11 +663,13 @@ export function answersMatch(
 ): boolean {
   const norm = normalizeAnswer(student)
   const goed = normalizeAnswer(correct)
-  if (norm === goed || zelfdeLijn(norm, goed) || zelfdeVeelterm(norm, goed)) return true
-  return alternatives.some((alt) => {
-    const andere = normalizeAnswer(alt)
-    return norm === andere || zelfdeLijn(norm, andere) || zelfdeVeelterm(norm, andere)
-  })
+  const gelijk = (andere: string) =>
+    norm === andere ||
+    zelfdeLijn(norm, andere) ||
+    zelfdeVeelterm(norm, andere) ||
+    zelfdeProductSom(norm, andere)
+  if (gelijk(goed)) return true
+  return alternatives.some((alt) => gelijk(normalizeAnswer(alt)))
 }
 
 // =====================================================================
