@@ -36,4 +36,13 @@ describe('formuleHtml', () => {
       expect(mathml).toBeGreaterThan(-1)
     }
   })
+
+  it('toont geen KaTeX-foutspan of Engelse ParseError-tekst bij ongeldige LaTeX', () => {
+    // Onafgemaakte breuk, zoals een leerling halverwege het typen heeft.
+    const html = formuleHtml('\\dfrac{1}{', { displayMode: true })
+
+    expect(html).not.toContain('katex-error')
+    expect(html).not.toContain('ParseError')
+    expect(html).not.toContain('title=')
+  })
 })
