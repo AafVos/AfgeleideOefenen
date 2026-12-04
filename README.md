@@ -43,7 +43,7 @@ npm error code EUSAGE
 npm error Missing: @swc/helpers@0.5.23 from lock file
 ```
 
-Next.js 16.3.8 zet `@swc/helpers` vast op `0.5.23`. Daarnaast vraagt
+De Next.js-versie in `package.json` zet `@swc/helpers` vast op `0.5.23`. Daarnaast vraagt
 `@swc/core` (meegeleverd via next-intl) diezelfde hulpfuncties als losse eis
 (`>=0.5.17`). npm 11 lost die twee eisen samen op, npm 10 niet. Daarom staat
 de eis op twee plekken vastgelegd: `engines.node` (`>=24`) in `package.json`
