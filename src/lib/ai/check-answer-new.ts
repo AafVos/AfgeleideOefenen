@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/lib/supabase/types'
-import { normalizeAnswer } from '@/lib/practice/engine'
+import { haakjesKloppen, normalizeAnswer } from '@/lib/practice/engine'
 
 import { generateJson, type GeminiJsonResponse, type GeminiSchema } from './gemini'
 import { controleerNumeriekeEquivalentie } from './numerieke-controle'
@@ -165,7 +165,7 @@ export async function checkWrongAnswerNew(
       .eq('id', questionId)
       .maybeSingle()
     const current: string[] = qRow?.answer_alternatives ?? []
-    if (!current.some((a) => normalizeAnswer(a) === normalized)) {
+    if (!current.some((a) => normalizeAnswer(a) === normalized) && haakjesKloppen(studentAnswer)) {
       await db
         .from('questions_new')
         .update({ answer_alternatives: [...current, studentAnswer] })

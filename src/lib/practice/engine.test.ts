@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   answersMatch,
   cleanTimeSpentSec,
+  haakjesKloppen,
   MASTERY_THRESHOLD,
   MAX_TIME_SPENT_SEC,
   progressAfterCorrect,
@@ -410,6 +411,26 @@ describe('answersMatch', () => {
     expect(
       answersMatch('3(x-3)((1/2)x^2-2x)^2', '3(x-2)(\\tfrac{1}{2}x^2-2x)^2'),
     ).toBe(false)
+  })
+})
+
+// =====================================================================
+// Haakjes: een eenvoudige telling, los van of de som verder klopt (AFG-1088)
+// =====================================================================
+describe('haakjesKloppen', () => {
+  it('rekent gelijke aantallen open en dicht goed', () => {
+    expect(haakjesKloppen('2x/(x^2+1)')).toBe(true)
+    expect(haakjesKloppen('((2x(3x-2)^2-6(x^2+1)(3x-2))/(3x-2)^4)')).toBe(true)
+    expect(haakjesKloppen('3x')).toBe(true)
+  })
+
+  it('ziet een ontbrekend sluit-haakje', () => {
+    expect(haakjesKloppen('2x/(x^(2)+1')).toBe(false)
+    expect(haakjesKloppen('2/(sqrt(4x+1)')).toBe(false)
+  })
+
+  it('ziet een ontbrekend open-haakje', () => {
+    expect(haakjesKloppen('2x/x^2+1)')).toBe(false)
   })
 })
 

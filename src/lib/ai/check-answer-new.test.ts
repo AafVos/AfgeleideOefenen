@@ -511,6 +511,32 @@ describe('checkWrongAnswerNew met een antwoord van Gemini', () => {
     })
   })
 
+  it('slaat een goedgekeurd antwoord met een haakje te weinig niet op als alternatief (AFG-1088)', async () => {
+    // Gemini keurde "2x/(x^(2)+1" (zonder sluit-haakje) goed; dat antwoord
+    // hoort wel als goed te tellen voor deze leerling, maar niet als rommel
+    // in answer_alternatives te belanden voor de volgende leerling.
+    const rij = zetVraag({
+      latex_body: 'f(x) = ln(x^2+1)',
+      answer: '2x/(x^2+1)',
+      answer_alternatives: [],
+    })
+    gemini.generateJson.mockResolvedValueOnce({
+      ok: true,
+      raw: '{}',
+      data: {
+        is_mathematically_correct: true,
+        category: '',
+        error_explanation: '',
+        solution_steps: [],
+      },
+    })
+
+    const result = await checkWrongAnswerNew(db, 'q1', '2x/(x^(2)+1')
+
+    expect(result).toMatchObject({ isMathematicallyCorrect: true })
+    expect(rij.answer_alternatives).toEqual([])
+  })
+
   it('slaat geen stappenplan op als het antwoord wiskundig goed is', async () => {
     const rij = zetVraag({ answer: '-x^-2', latex_body: 'f(x) = x^{-1}' })
     gemini.generateJson.mockResolvedValueOnce({
