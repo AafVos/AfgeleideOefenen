@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 
 import { ProbeerKnop } from '@/components/probeer-knop'
+import { zetStickyProbeerBalkZichtbaar } from '@/lib/sticky-probeer-balk-signaal'
 
-const KNOP_CLASSNAME =
+export const KNOP_CLASSNAME =
   'flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent/90'
 
 /**
@@ -24,6 +25,11 @@ export function StickyProbeerBalk({ oefenen, primaryId }: { oefenen: string; pri
     observer.observe(doel)
     return () => observer.disconnect()
   }, [primaryId])
+
+  useEffect(() => {
+    zetStickyProbeerBalkZichtbaar(zichtbaar)
+    return () => zetStickyProbeerBalkZichtbaar(false)
+  }, [zichtbaar])
 
   if (!zichtbaar) return null
 
