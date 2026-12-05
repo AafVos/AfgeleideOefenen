@@ -269,6 +269,23 @@ describe('answersMatch', () => {
     expect(answersMatch('(1)/(2)cos(x)', 'cos(x)/2')).toBe(false)
   })
 
+  // AFG-1087: regressie van AFG-1068. De breukknop mag haakjes om een som in
+  // de teller, of om een noemer die uit meer dan één factor bestaat, niet
+  // weghalen: dat verandert de volgorde van bewerkingen (een leerling die ze
+  // zelf weglaat, rekent dan iets anders uit).
+  it('rekent een breukknop met een som in de teller of meer dan één factor in de noemer niet gelijk zonder haakjes', () => {
+    expect(answersMatch('3x^2+3/2sqrt(x^3+3x)', '(3x^2+3)/(2*sqrt(x^3+3x))', [])).toBe(false)
+    expect(answersMatch('1/xln(2)', '1/(x ln(2))', ['(1)/(X*ln(2))'])).toBe(false)
+    expect(answersMatch('3/2sqrt(3x+1)', '3/(2*sqrt(3x+1))', ['(3)/(2sqrt(3x+1))'])).toBe(false)
+    expect(
+      answersMatch('x+2/(2x+3)sqrt(2x+3)', '(x + 2)/((2x + 3)*sqrt(2x + 3))', []),
+    ).toBe(false)
+
+    // De goede gevallen uit AFG-1068 blijven goed.
+    expect(answersMatch('(2)/(sqrt(x))', '2/sqrt(x)')).toBe(true)
+    expect(answersMatch('(x)/(sqrt(x^2+4))', 'x/sqrt(x^2 + 4)')).toBe(true)
+  })
+
   it('haalt geen langere formule of losse letter weg', () => {
     expect(answersMatch("f'(x) = 2", '2')).toBe(false)
     expect(answersMatch('2x', '2')).toBe(false)

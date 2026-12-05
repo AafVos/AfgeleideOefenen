@@ -134,16 +134,80 @@ function ontleedHaakjesBreuk(s: string): { teller: string; noemer: string } | nu
 const KAAL_GETAL = /^\d+(\.\d+)?$/
 
 /**
+ * Een kaal monomiaal: een los getal, een los `x`, of één coëfficiënt direct
+ * tegen een `x` (met eventueel een macht) aan, zoals `3`, `x`, `3x`, `2x^-3`.
+ * Dat telt als één factor: er zit geen apart vermenigvuldigteken in.
+ */
+const KAAL_MONOMIAAL = /^(\d+(\.\d+)?)?(x(\^-?\d+)?)?$/
+
+function isMonomiaal(s: string): boolean {
+  return s !== '' && KAAL_MONOMIAAL.test(s)
+}
+
+/** Functienamen die de site kent als één aanroep, zoals `sqrt(...)` of `ln(...)`. */
+const FUNCTIENAMEN = ['sqrt', 'ln', 'log', 'sin', 'cos', 'tan']
+
+/**
+ * Of `s` in zijn geheel precies één functieaanroep is (niets ervoor, niets
+ * erachter), zoals `sqrt(x^2+4)`. `2sqrt(x)` of `xln(2)` zijn dat niet: daar
+ * staat nog een losse factor vóór de aanroep.
+ */
+function isFunctieAanroep(s: string): boolean {
+  for (const naam of FUNCTIENAMEN) {
+    if (!s.startsWith(`${naam}(`)) continue
+    let diepte = 0
+    for (let i = naam.length; i < s.length; i++) {
+      if (s[i] === '(') diepte++
+      else if (s[i] === ')') {
+        diepte--
+        if (diepte === 0) return i === s.length - 1
+      }
+    }
+    return false
+  }
+  return false
+}
+
+/**
+ * Eén factor, zonder een los vermenigvuldigteken erin: een kaal monomiaal of
+ * precies één functieaanroep. Alleen dan mag de breukknop de haakjes om de
+ * noemer weghalen (zie `haalBreukHaakjesWeg`).
+ */
+function isEnkeleFactor(s: string): boolean {
+  return isMonomiaal(s) || isFunctieAanroep(s)
+}
+
+/**
+ * Of `s` op het hoogste niveau (buiten haakjes) een `+` of `-` bevat, dus een
+ * optelsom is. Een `-` vooraan telt niet mee: dat is alleen een teken.
+ */
+function isOptelsom(s: string): boolean {
+  let diepte = 0
+  for (let i = 1; i < s.length; i++) {
+    if (s[i] === '(') diepte++
+    else if (s[i] === ')') diepte--
+    else if (diepte === 0 && (s[i] === '+' || s[i] === '-')) return true
+  }
+  return false
+}
+
+/**
  * Haalt de buitenste haakjes van de breukknop (`(teller)/(noemer)`) weg,
  * behalve bij een kale getalbreuk zoals `(3)/(2)`: die blijft bewust
  * ongelijk aan `3/2` zonder answer_alternatives (zie engine.test.ts). Bij een
  * algebraïsche breuk — met een letter, een wortel, een macht, ... — zet de
  * breukknop dezelfde overbodige haakjes neer, en die strippen we wel.
+ *
+ * Dat mag alleen als de haakjes zelf geen betekenis dragen: staat de teller
+ * een optelsom (`3x^2+3`), of bestaat de noemer uit meer dan één factor
+ * (`2sqrt(x)`, `x ln(2)`), dan verandert het weghalen van de haakjes de
+ * volgorde van bewerkingen — zie AFG-1087.
  */
 function haalBreukHaakjesWeg(s: string): string {
   const ontleed = ontleedHaakjesBreuk(s)
   if (!ontleed) return s
   if (KAAL_GETAL.test(ontleed.teller) && KAAL_GETAL.test(ontleed.noemer)) return s
+  if (isOptelsom(ontleed.teller) || !isEnkeleFactor(ontleed.noemer)) return s
   return `${ontleed.teller}/${ontleed.noemer}`
 }
 
