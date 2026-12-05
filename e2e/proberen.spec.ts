@@ -174,6 +174,22 @@ test('op de telefoon blijft "Probeer 3 sommen" bereikbaar via een plakkende balk
   await expect(stickyKnop).toBeVisible()
 })
 
+/**
+ * AFG-1083: op de telefoon reserveerde de plakkende balk geen ruimte in het
+ * scrollgebied. Helemaal onderaan scrollen schoof de voettekst er dus
+ * achter, en "Privacyverklaring" was voor een deel niet meer klikbaar.
+ */
+test('op de telefoon dekt de plakkende balk de voettekst niet af @telefoon', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 700, 'Dit gaat over telefoonformaat.')
+
+  for (const url of ['/nl/voorbeeld/wortel-x', '/nl/uitleg-videos/machten-herschrijven']) {
+    await page.goto(url)
+    await page.locator('main').evaluate((el) => el.scrollTo(0, el.scrollHeight))
+    await page.getByRole('link', { name: 'Privacyverklaring', exact: true }).click()
+    await expect(page).toHaveURL(/\/nl\/privacy$/)
+  }
+})
+
 test('een theoriepagina heeft een knop "Oefen dit onderwerp", met van=theorie voor de bronmeting', async ({
   page,
 }) => {

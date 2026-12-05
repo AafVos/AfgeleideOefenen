@@ -28,8 +28,18 @@ export function StickyProbeerBalk({ oefenen, primaryId }: { oefenen: string; pri
   if (!zichtbaar) return null
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-      <ProbeerKnop oefenen={oefenen} dataMeet="probeer-3-sommen-sticky" className={KNOP_CLASSNAME} />
-    </div>
+    <>
+      {/* Reserveert dezelfde ruimte in het scrollgebied als de vaste balk
+          hieronder, zodat die de voettekst nooit afdekt (AFG-1083). */}
+      <div
+        aria-hidden="true"
+        className="invisible border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
+      >
+        <div className={KNOP_CLASSNAME} />
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        <ProbeerKnop oefenen={oefenen} dataMeet="probeer-3-sommen-sticky" className={KNOP_CLASSNAME} />
+      </div>
+    </>
   )
 }
