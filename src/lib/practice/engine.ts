@@ -246,6 +246,25 @@ export function normalizeAnswer(raw: string): string {
 }
 
 /**
+ * Of elke `(` in `s` een eigen `)` heeft (en andersom), ongeacht of de
+ * uitdrukking verder wiskundig klopt. Voorkomt dat een antwoord met een
+ * haakje te weinig als alternatieve schrijfwijze wordt opgeslagen (AFG-1088:
+ * Gemini keurde zulke antwoorden soms goed, waarna ze als rommel in
+ * answer_alternatives bleven staan).
+ */
+export function haakjesKloppen(s: string): boolean {
+  let diepte = 0
+  for (const ch of s) {
+    if (ch === '(') diepte++
+    else if (ch === ')') {
+      diepte--
+      if (diepte < 0) return false
+    }
+  }
+  return diepte === 0
+}
+
+/**
  * Een breuk als kleinste gehele teller en noemer, noemer altijd positief.
  * Komt de som buiten de veilige gehele getallen, dan is de breuk onbruikbaar.
  */
