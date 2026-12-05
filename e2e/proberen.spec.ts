@@ -177,15 +177,35 @@ test('op de telefoon blijft "Probeer 3 sommen" bereikbaar via een plakkende balk
 /**
  * AFG-1083: op de telefoon reserveerde de plakkende balk geen ruimte in het
  * scrollgebied. Helemaal onderaan scrollen schoof de voettekst er dus
- * achter, en "Privacyverklaring" was voor een deel niet meer klikbaar.
+ * achter, en "Privacyverklaring" was voor een deel niet meer klikbaar — een
+ * klik op het midden van de link miste dat (de bovenste helft van de link
+ * bleef vrij), dus de bounding boxes moeten elkaar helemaal niet raken.
  */
 test('op de telefoon dekt de plakkende balk de voettekst niet af @telefoon', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 700, 'Dit gaat over telefoonformaat.')
 
   for (const url of ['/nl/voorbeeld/wortel-x', '/nl/uitleg-videos/machten-herschrijven']) {
     await page.goto(url)
+    // Scrol voorbij de eerste "Probeer 3 sommen"-knop, zoals bij een
+    // leerling die geleidelijk naar beneden scrolt: de plakkende balk (en de
+    // ruimte die hij reserveert) komt dan tot stand vóórdat je de bodem
+    // bereikt.
+    await page.locator('#probeer-knop-primair').evaluate((el) => {
+      const main = el.closest('main')!
+      main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().height + 400)
+    })
+
+    const balk = page.locator('[data-meet="probeer-3-sommen-sticky"]')
+    await expect(balk).toBeVisible()
     await page.locator('main').evaluate((el) => el.scrollTo(0, el.scrollHeight))
-    await page.getByRole('link', { name: 'Privacyverklaring', exact: true }).click()
+
+    const privacy = page.getByRole('link', { name: 'Privacyverklaring', exact: true })
+    const balkBox = await balk.evaluate((el) => el.parentElement!.getBoundingClientRect().toJSON())
+    const privacyBox = await privacy.boundingBox()
+    if (!privacyBox) throw new Error('kon de voettekst-link niet meten')
+    expect(privacyBox.y + privacyBox.height).toBeLessThanOrEqual(balkBox.y)
+
+    await privacy.click()
     await expect(page).toHaveURL(/\/nl\/privacy$/)
   }
 })

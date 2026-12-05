@@ -1,5 +1,6 @@
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { StickyProbeerBalkRuimte } from '@/components/sticky-probeer-balk-ruimte'
 
 // De kop vraagt hier wie er is ingelogd. De startpagina doet dat niet;
 // die staat in de andere map, zodat hij van tevoren klaar kan staan.
@@ -22,6 +23,10 @@ export default async function PaginasLayout({
             scrollgebied en verbergt dit exemplaar zelf (`oefenen-client.tsx`,
             `main:has([data-oefen-volledig])` in `globals.css`). */}
         <SiteFooter className="site-footer-mobiel sm:hidden" />
+        {/* Ná de voettekst, zodat deze de StickyProbeerBalk kan
+            overstijgen in plaats van een spacer die zelf meescrolt
+            (AFG-1083). */}
+        <StickyProbeerBalkRuimte />
       </main>
     </>
   )

@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 
 import { ProbeerKnop } from '@/components/probeer-knop'
+import { zetStickyProbeerBalkZichtbaar } from '@/lib/sticky-probeer-balk-signaal'
 
-const KNOP_CLASSNAME =
+export const KNOP_CLASSNAME =
   'flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent/90'
 
 /**
@@ -25,21 +26,16 @@ export function StickyProbeerBalk({ oefenen, primaryId }: { oefenen: string; pri
     return () => observer.disconnect()
   }, [primaryId])
 
+  useEffect(() => {
+    zetStickyProbeerBalkZichtbaar(zichtbaar)
+    return () => zetStickyProbeerBalkZichtbaar(false)
+  }, [zichtbaar])
+
   if (!zichtbaar) return null
 
   return (
-    <>
-      {/* Reserveert dezelfde ruimte in het scrollgebied als de vaste balk
-          hieronder, zodat die de voettekst nooit afdekt (AFG-1083). */}
-      <div
-        aria-hidden="true"
-        className="invisible border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
-      >
-        <div className={KNOP_CLASSNAME} />
-      </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-        <ProbeerKnop oefenen={oefenen} dataMeet="probeer-3-sommen-sticky" className={KNOP_CLASSNAME} />
-      </div>
-    </>
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+      <ProbeerKnop oefenen={oefenen} dataMeet="probeer-3-sommen-sticky" className={KNOP_CLASSNAME} />
+    </div>
   )
 }
