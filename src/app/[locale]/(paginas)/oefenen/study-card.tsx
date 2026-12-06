@@ -319,7 +319,7 @@ export function StudyCard({
             )}
             {revealed && (
               <div className="w-fit rounded-xl border border-accent/30 bg-accent-light px-5 py-3 text-center">
-                <p className="text-xs font-medium uppercase tracking-wide text-accent/80">
+                <p className="text-xs font-medium uppercase tracking-wide text-accent">
                   {t('correctAnswer')}
                 </p>
                 <div className="mt-1 font-serif text-2xl leading-snug text-accent">
@@ -475,7 +475,7 @@ export function StudyCard({
             >
               {state.mastered ? t('correctMastered') : t('correct')}
             </p>
-            <p className="mt-1 text-sm text-accent/80">
+            <p className="mt-1 text-sm text-accent">
               {state.mastered
                 ? t('masteredBody')
                 : (nogEenGoedZin(state.streak, state.clusterName || clusterName || '') ??

@@ -353,7 +353,7 @@ export function ProberenClient({
 function Juist({ prefix, latex }: { prefix: string; latex: string }) {
   return (
     <div className="rounded-xl border border-accent/30 bg-accent-light px-5 py-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-accent/80">
+      <p className="text-xs font-medium uppercase tracking-wide text-accent">
         Juiste antwoord
       </p>
       <div className="mt-1 overflow-x-auto font-serif text-2xl text-accent">
