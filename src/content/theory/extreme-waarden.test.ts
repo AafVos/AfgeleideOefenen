@@ -4,12 +4,15 @@ import sitemap from '@/app/sitemap'
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
 
 import {
+  EXTREME_WAARDEN_ANTWOORD_EERST,
+  EXTREME_WAARDEN_FAQ,
   EXTREME_WAARDEN_FORMULE,
   EXTREME_WAARDEN_OMSCHRIJVING,
   EXTREME_WAARDEN_PAD,
   EXTREME_WAARDEN_STAPPEN,
   EXTREME_WAARDEN_TITEL,
   EXTREME_WAARDEN_VOORBEELDEN,
+  EXTREME_WAARDEN_ZOEKTITEL,
 } from './extreme-waarden'
 
 describe('extreme-waarden-pagina', () => {
@@ -18,6 +21,30 @@ describe('extreme-waarden-pagina', () => {
     expect(EXTREME_WAARDEN_TITEL).toBe('Extreme waarden oefenen')
     expect(EXTREME_WAARDEN_OMSCHRIJVING.length).toBeGreaterThan(40)
     expect(EXTREME_WAARDEN_OMSCHRIJVING).not.toMatch(/\b(extreme value|derivative)\b/i)
+  })
+
+  it('de zoektitel en omschrijving noemen letterlijk de leerlingvraag (AFG-1097)', () => {
+    expect(EXTREME_WAARDEN_ZOEKTITEL.toLowerCase()).toContain('extreme waarden berekenen vwo')
+    expect(EXTREME_WAARDEN_OMSCHRIJVING.toLowerCase()).toContain('extreme waarden berekenen vwo')
+  })
+
+  it('toont een antwoord-eerst-zin zonder u of v (AFG-1097)', () => {
+    expect(EXTREME_WAARDEN_ANTWOORD_EERST).toMatch(/^Bij een extreme waarde geldt/)
+    expect(EXTREME_WAARDEN_ANTWOORD_EERST).toContain("f′(x)")
+    expect(EXTREME_WAARDEN_ANTWOORD_EERST).toContain("f″(x)")
+    expect(EXTREME_WAARDEN_ANTWOORD_EERST).not.toMatch(/\b[uv]['′]/)
+  })
+
+  it('heeft 2 tot 3 FAQ-vragen die alleen de pagina-inhoud herhalen (AFG-1097)', () => {
+    expect(EXTREME_WAARDEN_FAQ.length).toBeGreaterThanOrEqual(2)
+    expect(EXTREME_WAARDEN_FAQ.length).toBeLessThanOrEqual(3)
+    for (const { vraag, antwoord } of EXTREME_WAARDEN_FAQ) {
+      expect(vraag.endsWith('?')).toBe(true)
+      expect(antwoord).not.toMatch(/\b[uv]\(/)
+    }
+    expect(EXTREME_WAARDEN_FAQ.map((item) => item.antwoord).join(' ')).toContain(
+      'extreme waarde',
+    )
   })
 
   it('legt het stappenplan uit met f, van stap 0 tot en met 3', () => {

@@ -4,12 +4,15 @@ import sitemap from '@/app/sitemap'
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
 
 import {
+  SOMREGEL_ANTWOORD_EERST,
+  SOMREGEL_FAQ,
   SOMREGEL_FORMULE,
   SOMREGEL_OMSCHRIJVING,
   SOMREGEL_PAD,
   SOMREGEL_STAPPEN,
   SOMREGEL_TITEL,
   SOMREGEL_VOORBEELDEN,
+  SOMREGEL_ZOEKTITEL,
 } from './somregel'
 
 describe('somregel-pagina', () => {
@@ -18,6 +21,29 @@ describe('somregel-pagina', () => {
     expect(SOMREGEL_TITEL).toBe('Somregel oefenen')
     expect(SOMREGEL_OMSCHRIJVING.length).toBeGreaterThan(40)
     expect(SOMREGEL_OMSCHRIJVING).not.toMatch(/\b(sum rule|derivative)\b/i)
+  })
+
+  it('de zoektitel en omschrijving noemen letterlijk de leerlingvraag (AFG-1097)', () => {
+    expect(SOMREGEL_ZOEKTITEL.toLowerCase()).toContain('somregel differentiëren oefenen vwo')
+    expect(SOMREGEL_OMSCHRIJVING.toLowerCase()).toContain('somregel differentiëren oefenen vwo')
+  })
+
+  it('toont een antwoord-eerst-zin met f, g en h, geen u of v (AFG-1097)', () => {
+    expect(SOMREGEL_ANTWOORD_EERST).toMatch(/^Bij de somregel geldt/)
+    expect(SOMREGEL_ANTWOORD_EERST).toContain('f′')
+    expect(SOMREGEL_ANTWOORD_EERST).toContain('g′')
+    expect(SOMREGEL_ANTWOORD_EERST).toContain('h′')
+    expect(SOMREGEL_ANTWOORD_EERST).not.toMatch(/\b[uv]['′]/)
+  })
+
+  it('heeft 2 tot 3 FAQ-vragen die alleen de pagina-inhoud herhalen (AFG-1097)', () => {
+    expect(SOMREGEL_FAQ.length).toBeGreaterThanOrEqual(2)
+    expect(SOMREGEL_FAQ.length).toBeLessThanOrEqual(3)
+    for (const { vraag, antwoord } of SOMREGEL_FAQ) {
+      expect(vraag.endsWith('?')).toBe(true)
+      expect(antwoord).not.toMatch(/\b[uv]\(/)
+    }
+    expect(SOMREGEL_FAQ.map((item) => item.antwoord).join(' ')).toContain('somregel')
   })
 
   it('legt het stappenplan uit met f, g en h, van stap 0 tot en met 3', () => {

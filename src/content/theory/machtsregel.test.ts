@@ -4,12 +4,15 @@ import sitemap from '@/app/sitemap'
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
 
 import {
+  MACHTSREGEL_ANTWOORD_EERST,
+  MACHTSREGEL_FAQ,
   MACHTSREGEL_FORMULE,
   MACHTSREGEL_OMSCHRIJVING,
   MACHTSREGEL_PAD,
   MACHTSREGEL_STAPPEN,
   MACHTSREGEL_TITEL,
   MACHTSREGEL_VOORBEELDEN,
+  MACHTSREGEL_ZOEKTITEL,
 } from './machtsregel'
 
 describe('machtsregel-pagina', () => {
@@ -18,6 +21,31 @@ describe('machtsregel-pagina', () => {
     expect(MACHTSREGEL_TITEL).toBe('Machtsregel oefenen')
     expect(MACHTSREGEL_OMSCHRIJVING.length).toBeGreaterThan(40)
     expect(MACHTSREGEL_OMSCHRIJVING).not.toMatch(/\b(power rule|derivative)\b/i)
+  })
+
+  it('de zoektitel en omschrijving noemen letterlijk de leerlingvraag (AFG-1097)', () => {
+    expect(MACHTSREGEL_ZOEKTITEL.toLowerCase()).toContain(
+      'machtsregel differentiëren oefenen vwo',
+    )
+    expect(MACHTSREGEL_OMSCHRIJVING.toLowerCase()).toContain(
+      'machtsregel differentiëren oefenen vwo',
+    )
+  })
+
+  it('toont een antwoord-eerst-zin zonder u of v (AFG-1097)', () => {
+    expect(MACHTSREGEL_ANTWOORD_EERST).toMatch(/^Bij de machtsregel geldt/)
+    expect(MACHTSREGEL_ANTWOORD_EERST).toContain('f′')
+    expect(MACHTSREGEL_ANTWOORD_EERST).not.toMatch(/\b[uv]['′]/)
+  })
+
+  it('heeft 2 tot 3 FAQ-vragen die alleen de pagina-inhoud herhalen (AFG-1097)', () => {
+    expect(MACHTSREGEL_FAQ.length).toBeGreaterThanOrEqual(2)
+    expect(MACHTSREGEL_FAQ.length).toBeLessThanOrEqual(3)
+    for (const { vraag, antwoord } of MACHTSREGEL_FAQ) {
+      expect(vraag.endsWith('?')).toBe(true)
+      expect(antwoord).not.toMatch(/\b[uv]\(/)
+    }
+    expect(MACHTSREGEL_FAQ.map((item) => item.antwoord).join(' ')).toContain('machtsregel')
   })
 
   it('legt het stappenplan uit met f, van stap 0 tot en met 3', () => {

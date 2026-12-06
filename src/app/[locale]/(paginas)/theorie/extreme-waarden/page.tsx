@@ -3,6 +3,8 @@ import { TheorieOefenActies } from '@/components/theorie-oefen-acties'
 import { DIFFERENTIEERREGELS_PAD } from '@/content/theory/differentieerregels'
 import { Math as TeX, RichMath } from '@/components/math'
 import {
+  EXTREME_WAARDEN_ANTWOORD_EERST,
+  EXTREME_WAARDEN_FAQ,
   EXTREME_WAARDEN_FORMULE,
   EXTREME_WAARDEN_OEFENEN,
   EXTREME_WAARDEN_OMSCHRIJVING,
@@ -10,8 +12,9 @@ import {
   EXTREME_WAARDEN_STAPPEN,
   EXTREME_WAARDEN_TITEL,
   EXTREME_WAARDEN_VOORBEELDEN,
+  EXTREME_WAARDEN_ZOEKTITEL,
 } from '@/content/theory/extreme-waarden'
-import { canoniek, deelkaart } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
 
@@ -22,19 +25,31 @@ export async function generateMetadata({
 }) {
   const { locale } = await params
   return {
-    title: EXTREME_WAARDEN_TITEL,
+    title: EXTREME_WAARDEN_ZOEKTITEL,
     description: EXTREME_WAARDEN_OMSCHRIJVING,
     alternates: canoniek(locale, EXTREME_WAARDEN_PAD),
     openGraph: deelkaart(locale, EXTREME_WAARDEN_PAD, {
-      title: EXTREME_WAARDEN_TITEL,
+      title: EXTREME_WAARDEN_ZOEKTITEL,
       description: EXTREME_WAARDEN_OMSCHRIJVING,
     }),
   }
 }
 
-export default function ExtremeWaardenPage() {
+export default async function ExtremeWaardenPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const adres = paginaAdres(locale, EXTREME_WAARDEN_PAD)
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', EXTREME_WAARDEN_FAQ)
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
+      />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{EXTREME_WAARDEN_TITEL}</h1>
 
@@ -45,7 +60,9 @@ export default function ExtremeWaardenPage() {
         />
       </Suspense>
 
-      <p className="mt-6 text-lg text-text-muted">
+      <p className="mt-6 text-lg font-medium text-text">{EXTREME_WAARDEN_ANTWOORD_EERST}</p>
+
+      <p className="mt-3 text-lg text-text-muted">
         Een extreme waarde is een top: de grootste of de kleinste waarde in de buurt. Daar
         is de helling van de grafiek nul.
       </p>

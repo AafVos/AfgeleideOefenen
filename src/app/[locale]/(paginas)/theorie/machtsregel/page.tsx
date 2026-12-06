@@ -3,6 +3,8 @@ import { TheorieOefenActies } from '@/components/theorie-oefen-acties'
 import { DIFFERENTIEERREGELS_PAD } from '@/content/theory/differentieerregels'
 import { Math as TeX, RichMath } from '@/components/math'
 import {
+  MACHTSREGEL_ANTWOORD_EERST,
+  MACHTSREGEL_FAQ,
   MACHTSREGEL_FORMULE,
   MACHTSREGEL_OEFENEN,
   MACHTSREGEL_OMSCHRIJVING,
@@ -10,8 +12,9 @@ import {
   MACHTSREGEL_STAPPEN,
   MACHTSREGEL_TITEL,
   MACHTSREGEL_VOORBEELDEN,
+  MACHTSREGEL_ZOEKTITEL,
 } from '@/content/theory/machtsregel'
-import { canoniek, deelkaart } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { WiskundeMetAafVideos } from '@/components/wiskunde-met-aaf-videos'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
@@ -23,19 +26,31 @@ export async function generateMetadata({
 }) {
   const { locale } = await params
   return {
-    title: MACHTSREGEL_TITEL,
+    title: MACHTSREGEL_ZOEKTITEL,
     description: MACHTSREGEL_OMSCHRIJVING,
     alternates: canoniek(locale, MACHTSREGEL_PAD),
     openGraph: deelkaart(locale, MACHTSREGEL_PAD, {
-      title: MACHTSREGEL_TITEL,
+      title: MACHTSREGEL_ZOEKTITEL,
       description: MACHTSREGEL_OMSCHRIJVING,
     }),
   }
 }
 
-export default function MachtsregelPage() {
+export default async function MachtsregelPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const adres = paginaAdres(locale, MACHTSREGEL_PAD)
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', MACHTSREGEL_FAQ)
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
+      />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{MACHTSREGEL_TITEL}</h1>
 
@@ -46,7 +61,9 @@ export default function MachtsregelPage() {
         />
       </Suspense>
 
-      <p className="mt-6 text-lg text-text-muted">
+      <p className="mt-6 text-lg font-medium text-text">{MACHTSREGEL_ANTWOORD_EERST}</p>
+
+      <p className="mt-3 text-lg text-text-muted">
         Je gebruikt de machtsregel bij een macht van x. De macht komt naar voren en wordt
         daarna één lager.
       </p>

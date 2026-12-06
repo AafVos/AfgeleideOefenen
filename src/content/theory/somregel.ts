@@ -9,8 +9,48 @@ export const SOMREGEL_PAD = '/theorie/somregel'
 
 export const SOMREGEL_TITEL = 'Somregel oefenen'
 
+/**
+ * Zoektitel in het tabblad en bij delen (AFG-1097, zelfde lijn als AFG-889):
+ * letterlijk de leerlingvraag, zodat chatbots en zoekmachines deze pagina
+ * herkennen. `SOMREGEL_TITEL` blijft de koptekst op de pagina zelf en op de
+ * overzichtskaart.
+ */
+export const SOMREGEL_ZOEKTITEL = 'Somregel differentiëren oefenen vwo'
+
 export const SOMREGEL_OMSCHRIJVING =
-  'Uitleg van de somregel voor wiskunde B. Je ziet het stappenplan en drie uitgewerkte voorbeelden, en je kunt daarna zelf oefenen.'
+  "Somregel differentiëren oefenen vwo — met f′ = g′ + h′. Stappenplan en drie uitgewerkte voorbeelden, daarna zelf oefenen."
+
+/**
+ * Antwoord-eerst: de kernzin die bovenaan de pagina staat, vóór de lange
+ * uitleg. Chatbots en zoekmachines citeren deze zin het eerst (AFG-1097).
+ */
+export const SOMREGEL_ANTWOORD_EERST = 'Bij de somregel geldt f′ = g′ + h′.'
+
+export type SomregelVraag = {
+  vraag: string
+  antwoord: string
+}
+
+/**
+ * FAQPage-vragen voor de JSON-LD op deze pagina (AFG-1097). De antwoorden
+ * herhalen alleen wat al zichtbaar op de pagina staat.
+ */
+export const SOMREGEL_FAQ: SomregelVraag[] = [
+  {
+    vraag: 'Wanneer gebruik je de somregel?',
+    antwoord:
+      'Je gebruikt de somregel als er een plus of een min tussen de termen van een functie staat. Je differentieert elke term apart en telt de uitkomsten weer op.',
+  },
+  {
+    vraag: 'Wat is de formule van de somregel?',
+    antwoord:
+      "f'(x) = g'(x) + h'(x), waarbij f de functie is die je differentieert, g de eerste term en h de tweede term.",
+  },
+  {
+    vraag: 'Wat is de kern van de somregel in één zin?',
+    antwoord: 'Bij de somregel geldt f′ = g′ + h′.',
+  },
+]
 
 /** Hoofdstuk 2, onderwerp "Termsgewijs differentiëren". Daar oefen je de somregel. */
 export const SOMREGEL_OEFENEN = '/oefenen?chapter=h2&topic=h2_termsgewijs'

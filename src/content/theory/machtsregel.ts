@@ -9,8 +9,48 @@ export const MACHTSREGEL_PAD = '/theorie/machtsregel'
 
 export const MACHTSREGEL_TITEL = 'Machtsregel oefenen'
 
+/**
+ * Zoektitel in het tabblad en bij delen (AFG-1097, zelfde lijn als AFG-889):
+ * letterlijk de leerlingvraag, zodat chatbots en zoekmachines deze pagina
+ * herkennen. `MACHTSREGEL_TITEL` blijft de koptekst op de pagina zelf en op
+ * de overzichtskaart.
+ */
+export const MACHTSREGEL_ZOEKTITEL = 'Machtsregel differentiëren oefenen vwo'
+
 export const MACHTSREGEL_OMSCHRIJVING =
-  'Uitleg van de machtsregel voor wiskunde B. Je ziet het stappenplan en drie uitgewerkte voorbeelden, en je kunt daarna zelf oefenen.'
+  "Machtsregel differentiëren oefenen vwo — met f′ = n·a·x^(n-1). Stappenplan en drie uitgewerkte voorbeelden, daarna zelf oefenen."
+
+/**
+ * Antwoord-eerst: de kernzin die bovenaan de pagina staat, vóór de lange
+ * uitleg. Chatbots en zoekmachines citeren deze zin het eerst (AFG-1097).
+ */
+export const MACHTSREGEL_ANTWOORD_EERST = 'Bij de machtsregel geldt f′ = n·a·x^(n-1).'
+
+export type MachtsregelVraag = {
+  vraag: string
+  antwoord: string
+}
+
+/**
+ * FAQPage-vragen voor de JSON-LD op deze pagina (AFG-1097). De antwoorden
+ * herhalen alleen wat al zichtbaar op de pagina staat.
+ */
+export const MACHTSREGEL_FAQ: MachtsregelVraag[] = [
+  {
+    vraag: 'Wanneer gebruik je de machtsregel?',
+    antwoord:
+      'Je gebruikt de machtsregel bij één macht van x, eventueel met een getal ervoor. Je haalt de macht naar voren en verlaagt hem met één.',
+  },
+  {
+    vraag: 'Wat is de formule van de machtsregel?',
+    antwoord:
+      "f'(x) = n·a·x^(n-1), waarbij f(x) = a·x^n de functie is die je differentieert, a het getal voor de x en n de macht.",
+  },
+  {
+    vraag: 'Wat is de kern van de machtsregel in één zin?',
+    antwoord: 'Bij de machtsregel geldt f′ = n·a·x^(n-1).',
+  },
+]
 
 /** Hoofdstuk 2, onderwerp "Termsgewijs differentiëren". Daar oefen je de machtsregel op polynomen. */
 export const MACHTSREGEL_OEFENEN = '/oefenen?chapter=h2&topic=h2_termsgewijs'

@@ -9,8 +9,50 @@ export const EXTREME_WAARDEN_PAD = '/theorie/extreme-waarden'
 
 export const EXTREME_WAARDEN_TITEL = 'Extreme waarden oefenen'
 
+/**
+ * Zoektitel in het tabblad en bij delen (AFG-1097, zelfde lijn als AFG-889):
+ * letterlijk de leerlingvraag, zodat chatbots en zoekmachines deze pagina
+ * herkennen. `EXTREME_WAARDEN_TITEL` blijft de koptekst op de pagina zelf en
+ * op de overzichtskaart.
+ */
+export const EXTREME_WAARDEN_ZOEKTITEL = 'Extreme waarden berekenen vwo'
+
 export const EXTREME_WAARDEN_OMSCHRIJVING =
-  'Uitleg van extreme waarden voor wiskunde B. Je ziet het stappenplan en drie uitgewerkte voorbeelden, en je kunt daarna zelf oefenen.'
+  "Extreme waarden berekenen vwo — met f′(x) = 0 en het teken van f″. Stappenplan en drie uitgewerkte voorbeelden, daarna zelf oefenen."
+
+/**
+ * Antwoord-eerst: de kernzin die bovenaan de pagina staat, vóór de lange
+ * uitleg. Chatbots en zoekmachines citeren deze zin het eerst (AFG-1097).
+ */
+export const EXTREME_WAARDEN_ANTWOORD_EERST =
+  'Bij een extreme waarde geldt f′(x) = 0, met f″(x) < 0 voor een maximum en f″(x) > 0 voor een minimum.'
+
+export type ExtremeWaardenVraag = {
+  vraag: string
+  antwoord: string
+}
+
+/**
+ * FAQPage-vragen voor de JSON-LD op deze pagina (AFG-1097). De antwoorden
+ * herhalen alleen wat al zichtbaar op de pagina staat.
+ */
+export const EXTREME_WAARDEN_FAQ: ExtremeWaardenVraag[] = [
+  {
+    vraag: 'Wat is een extreme waarde?',
+    antwoord:
+      'Een extreme waarde is een top van de grafiek: de grootste of de kleinste waarde in de buurt van dat punt. In die top is de helling van de grafiek nul.',
+  },
+  {
+    vraag: 'Hoe bereken je een extreme waarde?',
+    antwoord:
+      "Je lost f'(x) = 0 op voor x. Daarna kijk je naar f''(x) in dat punt: is die negatief, dan is het een maximum, is die positief, dan is het een minimum.",
+  },
+  {
+    vraag: 'Wat is de kern van extreme waarden in één zin?',
+    antwoord:
+      'Bij een extreme waarde geldt f′(x) = 0, met f″(x) < 0 voor een maximum en f″(x) > 0 voor een minimum.',
+  },
+]
 
 /**
  * Hoofdstuk 15, onderwerp "Hellingen, buigpunten en toppen".
