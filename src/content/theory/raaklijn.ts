@@ -9,8 +9,49 @@ export const RAAKLIJN_PAD = '/theorie/raaklijn'
 
 export const RAAKLIJN_TITEL = 'Raaklijn oefenen'
 
+/**
+ * Zoektitel in het tabblad en bij delen (AFG-1097, zelfde lijn als AFG-889):
+ * letterlijk de leerlingvraag, zodat chatbots en zoekmachines deze pagina
+ * herkennen. `RAAKLIJN_TITEL` blijft de koptekst op de pagina zelf en op de
+ * overzichtskaart.
+ */
+export const RAAKLIJN_ZOEKTITEL = 'Vergelijking van de raaklijn berekenen vwo'
+
 export const RAAKLIJN_OMSCHRIJVING =
-  'Uitleg van de raaklijn voor wiskunde B. Je ziet het stappenplan en drie uitgewerkte voorbeelden, en je kunt daarna zelf oefenen.'
+  "Vergelijking van de raaklijn berekenen vwo — met y = f(a) + f′(a)·(x − a). Stappenplan en drie uitgewerkte voorbeelden, daarna zelf oefenen."
+
+/**
+ * Antwoord-eerst: de kernzin die bovenaan de pagina staat, vóór de lange
+ * uitleg. Chatbots en zoekmachines citeren deze zin het eerst (AFG-1097).
+ */
+export const RAAKLIJN_ANTWOORD_EERST =
+  'Bij de raaklijn in x = a geldt y = f(a) + f′(a)·(x − a).'
+
+export type RaaklijnVraag = {
+  vraag: string
+  antwoord: string
+}
+
+/**
+ * FAQPage-vragen voor de JSON-LD op deze pagina (AFG-1097). De antwoorden
+ * herhalen alleen wat al zichtbaar op de pagina staat.
+ */
+export const RAAKLIJN_FAQ: RaaklijnVraag[] = [
+  {
+    vraag: 'Wat is de raaklijn aan een grafiek?',
+    antwoord:
+      'De raaklijn is de rechte lijn die de grafiek in één punt raakt en daar dezelfde helling heeft als de grafiek.',
+  },
+  {
+    vraag: 'Wat is de formule van de raaklijn?',
+    antwoord:
+      "y = f(a) + f'(a)·(x − a), waarbij a de x-coördinaat van het raakpunt is, f(a) de y-coördinaat van dat punt en f'(a) de helling in dat punt.",
+  },
+  {
+    vraag: 'Wat is de kern van het bepalen van een raaklijn in één zin?',
+    antwoord: 'Bij de raaklijn in x = a geldt y = f(a) + f′(a)·(x − a).',
+  },
+]
 
 /**
  * Hoofdstuk 15, onderwerp "Hoeken en rakende grafieken".

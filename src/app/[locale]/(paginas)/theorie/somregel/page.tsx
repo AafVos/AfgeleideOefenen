@@ -3,6 +3,8 @@ import { TheorieOefenActies } from '@/components/theorie-oefen-acties'
 import { DIFFERENTIEERREGELS_PAD } from '@/content/theory/differentieerregels'
 import { Math as TeX, RichMath } from '@/components/math'
 import {
+  SOMREGEL_ANTWOORD_EERST,
+  SOMREGEL_FAQ,
   SOMREGEL_FORMULE,
   SOMREGEL_OEFENEN,
   SOMREGEL_OMSCHRIJVING,
@@ -10,8 +12,9 @@ import {
   SOMREGEL_STAPPEN,
   SOMREGEL_TITEL,
   SOMREGEL_VOORBEELDEN,
+  SOMREGEL_ZOEKTITEL,
 } from '@/content/theory/somregel'
-import { canoniek, deelkaart } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
 
@@ -22,19 +25,31 @@ export async function generateMetadata({
 }) {
   const { locale } = await params
   return {
-    title: SOMREGEL_TITEL,
+    title: SOMREGEL_ZOEKTITEL,
     description: SOMREGEL_OMSCHRIJVING,
     alternates: canoniek(locale, SOMREGEL_PAD),
     openGraph: deelkaart(locale, SOMREGEL_PAD, {
-      title: SOMREGEL_TITEL,
+      title: SOMREGEL_ZOEKTITEL,
       description: SOMREGEL_OMSCHRIJVING,
     }),
   }
 }
 
-export default function SomregelPage() {
+export default async function SomregelPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const adres = paginaAdres(locale, SOMREGEL_PAD)
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', SOMREGEL_FAQ)
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
+      />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{SOMREGEL_TITEL}</h1>
 
@@ -45,7 +60,9 @@ export default function SomregelPage() {
         />
       </Suspense>
 
-      <p className="mt-6 text-lg text-text-muted">
+      <p className="mt-6 text-lg font-medium text-text">{SOMREGEL_ANTWOORD_EERST}</p>
+
+      <p className="mt-3 text-lg text-text-muted">
         Je gebruikt de somregel als er een plus of een min tussen de delen staat. Je
         differentieert elke term apart en telt die uitkomsten daarna weer op.
       </p>

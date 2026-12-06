@@ -4,12 +4,15 @@ import sitemap from '@/app/sitemap'
 import { THEORY_OVERVIEW } from '@/content/theory/afgeleiden'
 
 import {
+  RAAKLIJN_ANTWOORD_EERST,
+  RAAKLIJN_FAQ,
   RAAKLIJN_FORMULE,
   RAAKLIJN_OMSCHRIJVING,
   RAAKLIJN_PAD,
   RAAKLIJN_STAPPEN,
   RAAKLIJN_TITEL,
   RAAKLIJN_VOORBEELDEN,
+  RAAKLIJN_ZOEKTITEL,
 } from './raaklijn'
 
 describe('raaklijn-pagina', () => {
@@ -18,6 +21,31 @@ describe('raaklijn-pagina', () => {
     expect(RAAKLIJN_TITEL).toBe('Raaklijn oefenen')
     expect(RAAKLIJN_OMSCHRIJVING.length).toBeGreaterThan(40)
     expect(RAAKLIJN_OMSCHRIJVING).not.toMatch(/\b(tangent|derivative)\b/i)
+  })
+
+  it('de zoektitel en omschrijving noemen letterlijk de leerlingvraag (AFG-1097)', () => {
+    expect(RAAKLIJN_ZOEKTITEL.toLowerCase()).toContain(
+      'vergelijking van de raaklijn berekenen vwo',
+    )
+    expect(RAAKLIJN_OMSCHRIJVING.toLowerCase()).toContain(
+      'vergelijking van de raaklijn berekenen vwo',
+    )
+  })
+
+  it('toont een antwoord-eerst-zin zonder u of v (AFG-1097)', () => {
+    expect(RAAKLIJN_ANTWOORD_EERST).toMatch(/^Bij de raaklijn/)
+    expect(RAAKLIJN_ANTWOORD_EERST).toContain("f′(a)")
+    expect(RAAKLIJN_ANTWOORD_EERST).not.toMatch(/\b[uv]['′]/)
+  })
+
+  it('heeft 2 tot 3 FAQ-vragen die alleen de pagina-inhoud herhalen (AFG-1097)', () => {
+    expect(RAAKLIJN_FAQ.length).toBeGreaterThanOrEqual(2)
+    expect(RAAKLIJN_FAQ.length).toBeLessThanOrEqual(3)
+    for (const { vraag, antwoord } of RAAKLIJN_FAQ) {
+      expect(vraag.endsWith('?')).toBe(true)
+      expect(antwoord).not.toMatch(/\b[uv]\(/)
+    }
+    expect(RAAKLIJN_FAQ.map((item) => item.antwoord).join(' ')).toContain('raaklijn')
   })
 
   it('legt het stappenplan uit met f, van stap 0 tot en met 3', () => {

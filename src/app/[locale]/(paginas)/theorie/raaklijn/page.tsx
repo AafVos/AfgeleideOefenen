@@ -3,6 +3,8 @@ import { TheorieOefenActies } from '@/components/theorie-oefen-acties'
 import { DIFFERENTIEERREGELS_PAD } from '@/content/theory/differentieerregels'
 import { Math as TeX, RichMath } from '@/components/math'
 import {
+  RAAKLIJN_ANTWOORD_EERST,
+  RAAKLIJN_FAQ,
   RAAKLIJN_FORMULE,
   RAAKLIJN_OEFENEN,
   RAAKLIJN_OMSCHRIJVING,
@@ -10,8 +12,9 @@ import {
   RAAKLIJN_STAPPEN,
   RAAKLIJN_TITEL,
   RAAKLIJN_VOORBEELDEN,
+  RAAKLIJN_ZOEKTITEL,
 } from '@/content/theory/raaklijn'
-import { canoniek, deelkaart } from '@/lib/seo'
+import { canoniek, deelkaart, faqSchema, jsonLdMarkup, paginaAdres } from '@/lib/seo'
 import { WiskundeMetAafVideos } from '@/components/wiskunde-met-aaf-videos'
 import { YoutubeWelkom } from '@/components/youtube-welkom'
 import { proberenVanOefenen } from '@/lib/practice/proberen'
@@ -23,19 +26,31 @@ export async function generateMetadata({
 }) {
   const { locale } = await params
   return {
-    title: RAAKLIJN_TITEL,
+    title: RAAKLIJN_ZOEKTITEL,
     description: RAAKLIJN_OMSCHRIJVING,
     alternates: canoniek(locale, RAAKLIJN_PAD),
     openGraph: deelkaart(locale, RAAKLIJN_PAD, {
-      title: RAAKLIJN_TITEL,
+      title: RAAKLIJN_ZOEKTITEL,
       description: RAAKLIJN_OMSCHRIJVING,
     }),
   }
 }
 
-export default function RaaklijnPage() {
+export default async function RaaklijnPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const adres = paginaAdres(locale, RAAKLIJN_PAD)
+  const faqKaartje = faqSchema(adres, 'veelgestelde-vragen', RAAKLIJN_FAQ)
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(faqKaartje) }}
+      />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{RAAKLIJN_TITEL}</h1>
 
@@ -46,7 +61,9 @@ export default function RaaklijnPage() {
         />
       </Suspense>
 
-      <p className="mt-6 text-lg text-text-muted">
+      <p className="mt-6 text-lg font-medium text-text">{RAAKLIJN_ANTWOORD_EERST}</p>
+
+      <p className="mt-3 text-lg text-text-muted">
         De raaklijn raakt de grafiek in één punt. De helling van die lijn is de afgeleide
         in dat punt.
       </p>
