@@ -132,7 +132,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
     examenbrug: true,
     faqUitgebreid: true,
     typVorm: "√x",
-    ookGezochtAls: ["afgeleide wortel x", "afgeleide √x"],
+    ookGezochtAls: ["afgeleide wortel x", "afgeleide √x", "afgeleide van een wortel"],
     watIsZichtbaar: true,
     f: (x) => Math.sqrt(x),
     df: (x) => 1 / (2 * Math.sqrt(x)),
@@ -379,10 +379,10 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "wortel-x-kwadraat-plus-1",
-    laatstGewijzigd: "2026-10-23",
-    kop: "De afgeleide van wortel(x^2+1)",
+    laatstGewijzigd: "2026-12-07",
+    kop: "De afgeleide van de wortel van x kwadraat plus 1",
     omschrijving:
-      "Oefen gratis de afgeleide van de wortel van (x kwadraat + 1): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
+      "Oefen gratis de afgeleide van de wortel van x kwadraat plus 1 (√(x²+1)): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
     antwoordTekst:
       "De afgeleide van de wortel van (x kwadraat + 1) is x gedeeld door die wortel.",
     functie: "\\sqrt{x^2+1}",
