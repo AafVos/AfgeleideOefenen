@@ -23,7 +23,7 @@
     "postinstall": "node scripts/koppel-bouw.mjs"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.19",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "katex": "^0.19.1",
@@ -48,7 +48,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "vitest": "^4.1.12",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.171.0"
   },
   "overrides": {
     "undici": "^7.30.1",
