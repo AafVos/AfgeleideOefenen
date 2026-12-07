@@ -103,7 +103,7 @@ const LN = "/theorie#kaart-h9-logaritmes";
 export const VOORBEELDEN: readonly Voorbeeld[] = [
   {
     slug: "wortel-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van wortel x",
     omschrijving:
       "Oefen gratis de afgeleide van wortel x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -249,7 +249,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "een-gedeeld-door-x",
-    laatstGewijzigd: "2026-10-31",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van 1 gedeeld door x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -496,7 +496,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van e tot de macht x",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -530,7 +530,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-2x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van e tot de macht 2x",
     omschrijving:
       "Oefen gratis de afgeleide van e tot de macht 2x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -646,7 +646,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "ln-x",
-    laatstGewijzigd: "2026-11-01",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van ln x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -780,7 +780,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "sin-x",
-    laatstGewijzigd: "2026-10-31",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van sin x",
     // AFG-781: op deze drukste pagina mag de meta de standaardregel tonen
     // (0% CTR bij duizenden vertoningen, GSC 12 okt-8 nov) — nooit het
@@ -811,7 +811,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "cos-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van cos x",
     omschrijving:
       "Oefen gratis de afgeleide van cos x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
