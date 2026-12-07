@@ -243,9 +243,17 @@ describe('antwoordpagina-s', () => {
       'wortel-x',
       'e-tot-de-2x',
     ]
-    // AFG-781: op deze drie mag de meta de standaardregel tonen (0% CTR
-    // bleef aanhouden); de rest blijft voorlopig belofte-eerst (AFG-586).
-    const metStandaardregelInMeta = ['een-gedeeld-door-x', 'ln-x', 'sin-x']
+    // AFG-781/AFG-1112: op deze pagina's mag de meta de standaardregel tonen
+    // (0% CTR bleef aanhouden); de rest blijft voorlopig belofte-eerst (AFG-586).
+    const metStandaardregelInMeta = [
+      'een-gedeeld-door-x',
+      'ln-x',
+      'sin-x',
+      'wortel-x',
+      'cos-x',
+      'e-tot-de-x',
+      'e-tot-de-2x',
+    ]
     for (const slug of metUitgebreideFaq) {
       const voorbeeld = getVoorbeeld(slug)!
       expect(voorbeeld.faqUitgebreid).toBe(true)
@@ -269,11 +277,18 @@ describe('antwoordpagina-s', () => {
     expect(voorbeeldOefenVraag(getVoorbeeld('ln-x')!)).toBe('Hoe oefen je de afgeleide van ln x?')
   })
 
-  it('toont de standaardregel in de meta, nooit het antwoord van de oefensommen (AFG-781)', () => {
+  it('toont de standaardregel in de meta, nooit het antwoord van de oefensommen (AFG-781/AFG-1112)', () => {
     const metStandaardregelInMeta = {
       'een-gedeeld-door-x': 'De afgeleide van 1/x is -1/x². Daarna drie sommen om te oefenen.',
       'ln-x': 'De afgeleide van ln x is 1/x. Daarna drie sommen om te oefenen.',
       'sin-x': 'De afgeleide van sin x is cos x. Daarna drie sommen om te oefenen.',
+      'wortel-x':
+        'De afgeleide van wortel x is 1 gedeeld door 2 wortel x. Daarna drie sommen om te oefenen.',
+      'cos-x': 'De afgeleide van cos x is −sin x. Daarna drie sommen om te oefenen.',
+      'e-tot-de-x':
+        'De afgeleide van e tot de macht x is e tot de macht x. Daarna drie sommen om te oefenen.',
+      'e-tot-de-2x':
+        'De afgeleide van e tot de macht 2x is 2 keer e tot de macht 2x. Daarna drie sommen om te oefenen.',
     }
     for (const [slug, omschrijving] of Object.entries(metStandaardregelInMeta)) {
       expect(getVoorbeeld(slug)!.omschrijving).toBe(omschrijving)

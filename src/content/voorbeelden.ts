@@ -103,10 +103,13 @@ const LN = "/theorie#kaart-h9-logaritmes";
 export const VOORBEELDEN: readonly Voorbeeld[] = [
   {
     slug: "wortel-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van wortel x",
+    // AFG-1112: zelfde patroon als AFG-781 — standaardregel in de meta
+    // (0% CTR bij 152 vertoningen, GSC 7 nov-4 dec) — nooit het antwoord
+    // van de oefensommen die via `oefenen` volgen.
     omschrijving:
-      "Oefen gratis de afgeleide van wortel x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
+      "De afgeleide van wortel x is 1 gedeeld door 2 wortel x. Daarna drie sommen om te oefenen.",
     antwoordTekst: "De afgeleide van wortel x is 1 gedeeld door 2 wortel x.",
     functie: "\\sqrt{x}",
     antwoord: "\\dfrac{1}{2\\sqrt{x}}",
@@ -496,10 +499,13 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van e tot de macht x",
+    // AFG-1112: zelfde patroon als AFG-781 — standaardregel in de meta
+    // (0% CTR bij 328 vertoningen, GSC 7 nov-4 dec) — nooit het antwoord
+    // van de oefensommen die via `oefenen` volgen.
     omschrijving:
-      "Oefen gratis de afgeleide van e tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
+      "De afgeleide van e tot de macht x is e tot de macht x. Daarna drie sommen om te oefenen.",
     antwoordTekst: "De afgeleide van e tot de macht x is e tot de macht x.",
     functie: "e^x",
     antwoord: "e^x",
@@ -530,10 +536,13 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "e-tot-de-2x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van e tot de macht 2x",
+    // AFG-1112: zelfde patroon als AFG-781 — standaardregel in de meta
+    // (0% CTR bij 284 vertoningen, GSC 7 nov-4 dec) — nooit het antwoord
+    // van de oefensommen die via `oefenen` volgen.
     omschrijving:
-      "Oefen gratis de afgeleide van e tot de macht 2x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
+      "De afgeleide van e tot de macht 2x is 2 keer e tot de macht 2x. Daarna drie sommen om te oefenen.",
     antwoordTekst:
       "De afgeleide van e tot de macht 2x is 2 keer e tot de macht 2x.",
     functie: "e^{2x}",
@@ -811,10 +820,12 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "cos-x",
-    laatstGewijzigd: "2026-11-18",
+    laatstGewijzigd: "2026-12-07",
     kop: "De afgeleide van cos x",
-    omschrijving:
-      "Oefen gratis de afgeleide van cos x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
+    // AFG-1112: zelfde patroon als AFG-781 — standaardregel in de meta
+    // (0% CTR bij 326 vertoningen, GSC 7 nov-4 dec) — nooit het antwoord
+    // van de oefensommen die via `oefenen` volgen.
+    omschrijving: "De afgeleide van cos x is −sin x. Daarna drie sommen om te oefenen.",
     antwoordTekst: "De afgeleide van cos(x) is min sin(x).",
     functie: "\\cos(x)",
     antwoord: "-\\sin(x)",
