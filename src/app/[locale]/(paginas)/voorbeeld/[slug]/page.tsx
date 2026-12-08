@@ -114,7 +114,7 @@ export default async function VoorbeeldPage({ params }: PageProps) {
         <p className="mt-4 text-sm text-text-muted">
           Toetsweek?{' '}
           <Link
-            href="/zelf-toets?van=voorbeeld-toetsweek"
+            href="/zelf-toets?van=toetsweek"
             data-meet="voorbeeld-zelftoets"
             className="inline-flex min-h-11 items-center text-accent underline underline-offset-2"
           >
