@@ -54,7 +54,11 @@ function BewaarVoortgang({ googleAan }: { googleAan: boolean }) {
       <p className="font-serif text-lg text-text">{t('bewaarTitle')}</p>
       <div className="mt-3 max-w-sm">
         {googleAan && (
-          <GoogleKnop oefenpad={null} dataMeet="home-proefsom-bewaar-google" />
+          <GoogleKnop
+            oefenpad={null}
+            herkomst="proefsom"
+            dataMeet="home-proefsom-bewaar-google"
+          />
         )}
         <Link
           href="/registreren?van=proefsom"
