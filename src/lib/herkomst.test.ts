@@ -10,6 +10,7 @@ describe('leesHerkomst', () => {
     expect(leesHerkomst('forum')).toBe('forum')
     expect(leesHerkomst('proberen')).toBe('proberen')
     expect(leesHerkomst('proefsom')).toBe('proefsom')
+    expect(leesHerkomst('toetsweek')).toBe('toetsweek')
     expect(leesHerkomst('chatgpt')).toBe('chatgpt')
     expect(leesHerkomst('zoeken')).toBe('zoeken')
   })
@@ -23,6 +24,11 @@ describe('leesHerkomst', () => {
     expect(leesHerkomst('docent-extra')).toBeNull()
     expect(leesHerkomst('')).toBeNull()
     expect(leesHerkomst('   ')).toBeNull()
+  })
+
+  it('negeert voorbeeld-toetsweek (AFG-1123: alleen toetsweek is een geldige code)', () => {
+    expect(leesHerkomst('voorbeeld-toetsweek')).toBeNull()
+    expect(leesHerkomst('toetsweek')).toBe('toetsweek')
   })
 
   it('negeert youtube-video (AFG-868: alleen youtube is een geldige code)', () => {
