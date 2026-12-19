@@ -1,0 +1,182 @@
+# Kijkt één keer per dag of de extra AI-controle bij een fout antwoord nog
+# werkt.
+#
+# Waarom dit nodig is: die controle lag vanaf 1 november 2026 zeven weken stil
+# (AFG-1162). Er kwam in die tijd geen enkele nieuwe uitleg bij een fout
+# antwoord meer bij, terwijl er wel 290 foute antwoorden binnenkwamen. De
+# foutmelding van Gemini verdween in `console.error` en nergens anders, dus
+# niemand zag het. Een leerling die het goede antwoord anders opschreef, kreeg
+# het al die tijd gewoon fout gerekend.
+#
+# Alleen lezen: twee selects, verder niets.
+name: AI-controle vergelijken
+
+on:
+  # Elke ochtend, na de andere ochtendcontroles.
+  schedule:
+    - cron: "45 5 * * *"
+  # En met de hand, vanaf het tabblad Actions.
+  workflow_dispatch:
+
+concurrency:
+  group: ai-controle-vergelijken
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # Nodig om de melding hieronder als issue te openen, bij te werken en weer
+  # te sluiten.
+  issues: write
+
+jobs:
+  vergelijken:
+    name: Kijken of de extra AI-controle nog werkt
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      # De titel waaraan de melding te herkennen is. Verander je hem, dan
+      # vindt de volgende run de openstaande melding niet meer terug en komt
+      # er een tweede bij.
+      TITEL: "De extra AI-controle bij een fout antwoord werkt niet"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Met opzet `main`: die tak is wat live staat.
+          ref: main
+
+      - name: Kijken of het geheim er is
+        id: geheim
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::warning::Het geheim SUPABASE_DB_URL staat niet in GitHub → Settings → Secrets. Zonder die gegevens kan deze controle niets nakijken."
+            {
+              echo "Deze controle is overgeslagen: het geheim \`SUPABASE_DB_URL\` ontbreekt."
+              echo
+              echo "Zet er de verbindingsgegevens van de echte database in — de variant die"
+              echo "over IPv4 werkt (de \"session pooler\"), want een GitHub-runner heeft geen IPv6."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "draaien=nee" >> "$GITHUB_OUTPUT"
+          else
+            echo "draaien=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: ${{ steps.geheim.outputs.draaien == 'ja' }}
+        with:
+          # Zelfde reden als in controle.yml: de Node-versie staat in .nvmrc.
+          node-version-file: .nvmrc
+
+      - name: psql klaarzetten
+        if: ${{ steps.geheim.outputs.draaien == 'ja' }}
+        run: |
+          set -euo pipefail
+          if ! command -v psql > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          psql --version
+
+      - name: Extra controle nakijken
+        id: kijk
+        if: ${{ steps.geheim.outputs.draaien == 'ja' }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -uo pipefail
+
+          # 0 = doet het, 2 = er is iets mis, 1 = echte fout.
+          node scripts/controleer-ai-controle.mjs > ai-controle.txt
+          code=$?
+
+          case "$code" in
+            0)
+              echo "mis=nee" >> "$GITHUB_OUTPUT"
+              cat ai-controle.txt >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            2)
+              echo "mis=ja" >> "$GITHUB_OUTPUT"
+              # Een waarschuwing, geen rood: niemand heeft dit vandaag kapot
+              # gemaakt, en een rode run elke ochtend leest niemand meer.
+              echo "::warning::De extra AI-controle bij een fout antwoord lijkt niet te werken. Zie de melding in Issues."
+              {
+                echo "## Extra AI-controle"
+                echo
+                echo '```'
+                cat ai-controle.txt
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              # Hier wél rood: een controle die stilletjes niets doet, is
+              # erger dan geen controle.
+              echo "::error::Het nakijken zelf ging mis (afsluitcode $code)."
+              exit 1
+              ;;
+          esac
+
+      # Een waarschuwing in een logboek leest niemand. Bij een probleem komt er
+      # daarom een issue in de repo; die stuurt GitHub wél door. Staat hij er
+      # al, dan wordt alleen de tekst bijgewerkt.
+      - name: Melding openen of bijwerken
+        if: ${{ steps.kijk.outputs.mis == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          {
+            echo "Deze melding is automatisch gemaakt door de workflow **AI-controle vergelijken**."
+            echo
+            echo "Bij een fout antwoord vraagt de site aan Gemini of het antwoord misschien tóch"
+            echo "goed is, maar anders opgeschreven. Dat lijkt niet te werken. Een leerling die"
+            echo "het goede antwoord anders opschrijft, krijgt het dan gewoon fout gerekend, ziet"
+            echo "geen uitleg, en zijn voortgang klopt niet."
+            echo
+            echo '```'
+            cat ai-controle.txt
+            echo '```'
+            echo
+            echo "Waar te beginnen:"
+            echo
+            echo "1. Staat er hierboven een melding als \`Gemini 429\` of \`Gemini 404\`? Dan is het"
+            echo "   de sleutel, het tegoed of het model — zie \`DEFAULT_MODEL\` in"
+            echo "   \`src/lib/ai/gemini.ts\` en https://aistudio.google.com/docs/models."
+            echo "2. Staat er geen enkele mislukte aanroep bij, dan komt de code er misschien"
+            echo "   niet eens aan toe: kijk naar \`extraControle\` in"
+            echo "   \`src/lib/practice/nakijken.ts\`."
+            echo "3. Controleer dat het geheim \`GEMINI_API_KEY\` op de Worker staat"
+            echo "   (\`scripts/worker-omgeving.json\`) en dat de sleutel zelf nog werkt — de"
+            echo "   dagelijkse controle op de Worker-geheimen kijkt alleen of de naam er is."
+            echo
+            echo "> Deze controle leest alleen aantallen en technische foutmeldingen. Er komt"
+            echo "> nooit een antwoord van een leerling in."
+            echo
+            echo "Laatste controle: [run ${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          } > melding.md
+
+          nummer=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '[.[] | select(.title == env.TITEL)][0].number // empty')
+
+          if [ -n "$nummer" ]; then
+            echo "Melding #$nummer staat al open; alleen de tekst bijwerken."
+            gh issue edit "$nummer" --body-file melding.md
+          else
+            gh issue create --title "$TITEL" --body-file melding.md
+          fi
+
+      # Werkt het weer, dan hoeft de melding er niet te blijven staan.
+      - name: Melding sluiten als het weer werkt
+        if: ${{ steps.kijk.outputs.mis == 'nee' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          nummer=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '[.[] | select(.title == env.TITEL)][0].number // empty')
+          if [ -n "$nummer" ]; then
+            gh issue close "$nummer" \
+              --comment "De extra AI-controle geeft weer antwoorden. Automatisch gesloten."
+          fi

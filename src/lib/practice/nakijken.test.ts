@@ -17,9 +17,17 @@ let aiUitkomst: AiUitkomst
 let aiValtOm: Error | null
 let aiAanroepen: number
 
+/** Wat er met `ai_controle_fout_melden` is weggeschreven. */
+let genoteerd: Array<{ naam: string; args: Record<string, unknown> }>
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({}),
-  createServiceRoleClient: () => ({}),
+  createServiceRoleClient: () => ({
+    rpc: async (naam: string, args: Record<string, unknown>) => {
+      genoteerd.push({ naam, args })
+      return { data: null, error: null }
+    },
+  }),
 }))
 
 vi.mock('@/lib/ai/check-answer-new', () => ({
@@ -66,6 +74,7 @@ describe('kijkAntwoordNa', () => {
     aiUitkomst = { errorExplanation: 'Je hebt de macht laten staan.', isMathematicallyCorrect: false }
     aiValtOm = null
     aiAanroepen = 0
+    genoteerd = []
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
@@ -131,6 +140,41 @@ describe('kijkAntwoordNa', () => {
     expect(uitslag.goed).toBe(false)
     expect(uitslag.melding).toBe(EXTRA_CONTROLE_MISLUKT)
     expect(JSON.stringify(uitslag)).not.toContain('fetch failed')
+  })
+
+  // AFG-1162: de fout bleef zeven weken onopgemerkt omdat hij alleen in
+  // console.error terechtkwam. Hij hoort nu ook in de database te komen,
+  // waar de dagelijkse controle hem leest.
+  it('noteert een mislukte extra controle in de database, niet alleen in de log', async () => {
+    aiUitkomst = { error: 'Gemini 429: quota op' }
+
+    await nakijken('3x')
+
+    expect(genoteerd).toEqual([
+      {
+        naam: 'ai_controle_fout_melden',
+        args: {
+          p_site: 'afgeleide',
+          p_fase: 'antwoord-controle',
+          p_melding: 'Gemini 429: quota op',
+        },
+      },
+    ])
+  })
+
+  it('noteert ook een extra controle die helemaal omvalt', async () => {
+    aiValtOm = new Error('fetch failed')
+
+    await nakijken('3x')
+
+    expect(genoteerd).toHaveLength(1)
+    expect(genoteerd[0].args.p_melding).toBe('fetch failed')
+  })
+
+  it('noteert niets als de extra controle gewoon lukt', async () => {
+    await nakijken('3x')
+
+    expect(genoteerd).toEqual([])
   })
 
   it('slaat het antwoord op vóór de extra controle, met de uitslag van de tekstvergelijking', async () => {

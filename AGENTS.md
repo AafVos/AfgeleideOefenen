@@ -233,6 +233,40 @@ op de Worker `afgeleide-oefenen` met `scripts/worker-omgeving.json`. Ontbreekt
 er een, dan komt er een issue met alleen die naam. De controle slaat zichzelf
 over als het geheim `CLOUDFLARE_API_TOKEN` niet in GitHub staat.
 
+Let op: die controle kijkt alleen of de **naam** er staat, niet of de sleutel
+erachter nog werkt. Dat `GEMINI_API_KEY` erin staat, zegt dus niets over of
+Gemini nog antwoord geeft — daarvoor is de controle hieronder.
+
+## Elke ochtend: werkt de extra AI-controle nog?
+
+`.github/workflows/ai-controle-vergelijken.yml` kijkt of de extra controle bij
+een fout antwoord nog iets oplevert. Bij een probleem komt er een issue in de
+repo, dat vanzelf weer sluit zodra het goed is.
+
+Twee signalen over de afgelopen zeven dagen (`scripts/controleer-ai-controle.mjs`):
+
+* staan er rijen in `ai_controle_fouten`? Dan is de aanroep naar Gemini echt
+  misgegaan, met de foutmelding erbij. Die tabel (migratie 0100) wordt gevuld
+  door `extraControle` in `src/lib/practice/nakijken.ts`, via
+  `src/lib/ai/fout-logboek.ts`;
+* kwamen er minstens twintig foute antwoorden binnen zonder dat er ook maar
+  één nieuwe rij in `known_wrong_answers_new` bij kwam? Dan ligt de controle
+  stil op een manier die het eerste signaal niet opmerkt.
+
+Dit is er gekomen na AFG-1162: de controle lag vanaf 1 november 2026 zeven
+weken stil doordat het model `gemini-2.5-flash` was afgeschaft. De fout
+verdween in `console.error` en nergens anders, dus niemand zag het. Welk model
+we aanroepen staat sindsdien vast in `DEFAULT_MODEL` in `src/lib/ai/gemini.ts`,
+met de datum en de reden erbij.
+
+Net als de andere ochtendcontroles: **alleen lezen**, hij kijkt naar de echte
+database, en hij heeft het geheim `SUPABASE_DB_URL` nodig. Staat dat er niet,
+dan slaat hij zichzelf over met uitleg. Er gaan alleen aantallen en technische
+foutmeldingen naar buiten, nooit een antwoord van een leerling.
+
+Zelf nakijken kan ook:
+`SUPABASE_DB_URL="$AFG_DB_URL" node scripts/controleer-ai-controle.mjs`.
+
 ## Elke ochtend: wat is er samen live gegaan?
 
 `.github/workflows/dagelijkse-release.yml` maakt een GitHub Release met de
