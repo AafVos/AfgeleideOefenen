@@ -26,7 +26,11 @@
 
 import { generateChat, type GespreksBeurt } from './gemini'
 import { controleerUitgaandeTekst, type ToegestaneAfgeleide } from './gesprek-controle'
-import { voorbeeldVoorSom, type GesprekOnderwerp } from './gesprek-onderwerpen'
+import {
+  afgeleidenVanVoorbeeld,
+  voorbeeldVoorSom,
+  type GesprekOnderwerp,
+} from './gesprek-onderwerpen'
 import {
   bouwGesprekInstructie,
   tekstVanTrede,
@@ -86,8 +90,7 @@ function toegestaneAfgeleiden(
   trede: Trede,
 ): ToegestaneAfgeleide[] {
   if (trede !== 3) return []
-  const voorbeeld = voorbeeldVoorSom(onderwerp, latexBody)
-  return [{ functie: voorbeeld.functie, afgeleide: voorbeeld.afgeleide }]
+  return afgeleidenVanVoorbeeld(voorbeeldVoorSom(onderwerp, latexBody))
 }
 
 export async function volgendeBeurt(

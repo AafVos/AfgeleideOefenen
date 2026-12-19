@@ -21,7 +21,10 @@
 
 import { normalizeAnswer } from '@/lib/practice/engine'
 
-import { controleerBeweerdeAfgeleide } from './numerieke-controle'
+import {
+  controleerBeweerdeAfgeleide,
+  controleerNumeriekeEquivalentie,
+} from './numerieke-controle'
 
 export type ControleUitslag =
   | { ok: true }
@@ -55,17 +58,53 @@ function kaalMaken(expressie: string): string {
     .replace(/[.,]$/, '')
 }
 
-/** Staat het goede antwoord in de tekst, al dan niet anders opgeschreven? */
+/**
+ * Elk los stuk wiskunde in de tekst: alles tussen dollartekens, en daarbinnen
+ * elk stuk van een ketting met isgelijktekens afzonderlijk. Zo valt het
+ * antwoord ook op als het achter een `f'(x) =` verstopt zit.
+ */
+function wiskundeStukken(tekst: string): string[] {
+  const stukken: string[] = []
+  for (const match of tekst.matchAll(/\$([^$]+)\$/g)) {
+    for (const deel of match[1].split('=')) {
+      const kaal = kaalMaken(deel)
+      if (kaal) stukken.push(kaal)
+    }
+  }
+  return stukken
+}
+
+/**
+ * Staat het goede antwoord in de tekst, al dan niet anders opgeschreven?
+ *
+ * Eerst narekenend: elk stuk wiskunde in de tekst wordt met het antwoord
+ * vergeleken op waarde. Zo valt $\dfrac{7}{(x+5)^2}$ net zo goed op als
+ * $7(x+5)^{-2}$ — een lek is een lek, hoe het er ook staat.
+ *
+ * Daarna nog letterlijk, voor een antwoord dat niet na te rekenen is (een
+ * tijdstip uit een verhaaltje bijvoorbeeld).
+ */
 export function lektHetAntwoord(
   tekst: string,
   antwoord: string,
   alternatieven: string[] = [],
 ): boolean {
+  const antwoorden = [antwoord, ...alternatieven]
+    .map((a) => (a ?? '').trim())
+    .filter(Boolean)
+  if (antwoorden.length === 0) return false
+
+  for (const stuk of wiskundeStukken(tekst)) {
+    for (const a of antwoorden) {
+      if (controleerNumeriekeEquivalentie(stuk, a) === 'gelijk') return true
+    }
+  }
+
   const kaal = normalizeAnswer(tekst)
-  return [antwoord, ...alternatieven]
-    .map((a) => normalizeAnswer(a ?? ''))
-    // Een antwoord als "3" of "2x" is te kort om een lek te zijn: dat komt in
-    // elke zin over wiskunde wel ergens voor, en dan zou de bot nooit meer
+  return antwoorden
+    .map((a) => normalizeAnswer(a))
+    // Een antwoord als "3" of "2x" is te kort om zo een lek te zijn: dat komt
+    // in elke zin over wiskunde wel ergens voor, en dan zou de bot nooit meer
     // iets mogen zeggen.
     .filter((a) => a.length >= 4)
     .some((a) => kaal.includes(a))

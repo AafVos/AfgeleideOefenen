@@ -28,6 +28,12 @@ export type Voorbeeldsom = {
   functie: string
   /** De afgeleide ervan, in dezelfde notatie. */
   afgeleide: string
+  /**
+   * De onderdelen die in het voorbeeld apart afgeleid worden ($g$ en $h$ bij
+   * de product- en quotiëntregel). Ook die beweringen komen in de tekst te
+   * staan, en ook die horen nagerekend te zijn in plaats van geloofd.
+   */
+  delen?: { functie: string; afgeleide: string }[]
   /** Wat de leerling te zien krijgt. */
   tekst: string
 }
@@ -94,13 +100,13 @@ Staat er een kern in de exponent, bijvoorbeeld $4^{3x}$? Dan komt de afgeleide v
 
 Stap 0. Er staat een logaritme met grondtal $5$. Dat grondtal is geen $e$, dus de afgeleide is niet zomaar $\\tfrac{1}{x}$.
 
-Stap 1. Schrijf hem om naar $\\ln$: ${}^{5}\\!\\log(x) = \\dfrac{\\ln(x)}{\\ln(5)}$.
+Stap 1. Schrijf hem om naar $\\ln$: \${}^{5}\\!\\log(x) = \\dfrac{\\ln(x)}{\\ln(5)}$.
 
 Stap 2. $\\ln(5)$ is een getal, dus dat blijft als deler staan. De afgeleide van $\\ln(x)$ is $\\dfrac{1}{x}$.
 
 Stap 3. $f'(x) = \\dfrac{1}{x \\ln(5)}$.
 
-Staat er iets anders dan alleen de variabele in de log, bijvoorbeeld ${}^{5}\\!\\log(4x+3)$? Dan deel je door wat erin staat en vermenigvuldig je met de afgeleide daarvan: $\\dfrac{4}{(4x+3)\\ln(5)}$.`,
+Staat er iets anders dan alleen de variabele in de log, bijvoorbeeld \${}^{5}\\!\\log(4x+3)$? Dan deel je door wat erin staat en vermenigvuldig je met de afgeleide daarvan: $\\dfrac{4}{(4x+3)\\ln(5)}$.`,
       },
     ],
   },
@@ -126,6 +132,10 @@ Bij (c): "In de formule staan twee producten. Hoeveel losse afgeleiden heb je da
         past: () => true,
         functie: '(x^3-2x)*(4x+1)',
         afgeleide: '(3x^2-2)*(4x+1)+(x^3-2x)*4',
+        delen: [
+          { functie: 'x^3-2x', afgeleide: '3x^2-2' },
+          { functie: '4x+1', afgeleide: '4' },
+        ],
         tekst: `$f(x) = (x^{3} - 2x)(4x + 1)$
 
 Stap 0. Er staan twee stukken naast elkaar, zonder plus of min ertussen: $x^{3} - 2x$ en $4x + 1$. Dat is de productregel.
@@ -162,6 +172,10 @@ Bij (c): "Staat in jouw teller een min of een plus tussen de twee producten? En 
         past: () => true,
         functie: '(4x+3)/(x-1)',
         afgeleide: '-7/((x-1)^2)',
+        delen: [
+          { functie: '4x+3', afgeleide: '4' },
+          { functie: 'x-1', afgeleide: '1' },
+        ],
         tekst: `$f(x) = \\dfrac{4x + 3}{x - 1}$
 
 Stap 0. Er staat een breukstreep met $x$ erboven en eronder. Dat is de quotiëntregel. De noemer mag niet nul zijn, dus $x \\neq 1$.
@@ -190,4 +204,18 @@ export function voorbeeldVoorSom(
   latexBody: string,
 ): Voorbeeldsom {
   return onderwerp.voorbeelden.find((v) => v.past(latexBody)) ?? onderwerp.voorbeelden[0]
+}
+
+/**
+ * Elke afgeleide die in dit voorbeeld voorkomt: die van de hele functie en
+ * die van de onderdelen. Alleen deze mogen bij de leerling terechtkomen; zie
+ * `gesprek-controle.ts`.
+ */
+export function afgeleidenVanVoorbeeld(
+  voorbeeld: Voorbeeldsom,
+): { functie: string; afgeleide: string }[] {
+  return [
+    { functie: voorbeeld.functie, afgeleide: voorbeeld.afgeleide },
+    ...(voorbeeld.delen ?? []),
+  ]
 }
