@@ -58,7 +58,10 @@ test('een fout antwoord wordt afgekeurd', async ({ page }) => {
   await expect(page.getByText('Goed!', { exact: true })).toBeHidden()
 
   // De korte uitleg waarom dit antwoord fout is, staat meteen op het scherm.
-  const uitleg = page.getByRole('status')
+  // Eigen naam nodig: de pagina heeft nog een losse role="status" voor de
+  // laad-indicator tijdens het insturen, en een ongenaamde getByRole('status')
+  // raakte daardoor af en toe de verkeerde (flaky in CI, AFG-1109).
+  const uitleg = page.getByRole('status', { name: 'Wat ging er mis?' })
   await expect(uitleg).toContainText('Wat ging er mis?')
   await expect(uitleg).toContainText(
     'Je antwoord is niet correct. Kijk je tussenstappen eens goed na.',
