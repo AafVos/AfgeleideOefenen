@@ -388,6 +388,13 @@
     "formatHintExampleHide": "Verberg voorbeeld",
     "formatHintExample": "Bijvoorbeeld: bij het antwoord 3x^2 + 2 typ je 3x^2+2 — met ^ voor een macht, zonder spaties of woorden erbij."
   },
+  "HelpChat": {
+    "openButton": "Help, ik snap deze stap niet",
+    "closeButton": "Verberg het gesprek",
+    "placeholder": "Typ hier je vraag...",
+    "send": "Versturen",
+    "thinking": "Even denken…"
+  },
   "FreeExercise": {
     "title": "Oefenen",
     "h1": "Oefenen",
