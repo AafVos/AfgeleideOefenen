@@ -159,6 +159,90 @@ function isEnkeleFactor(s: string): boolean {
 }
 
 /**
+ * Een getypt maalteken (`*` of `·`) houden we tijdens het normaliseren even
+ * apart. Het verdwijnt daarna, maar zolang het er staat weet
+ * `zetNoemerHaakjes` dat de leerling daar zelf een grens heeft gezet.
+ */
+const MAAL = '\u0001'
+
+/** De positie net achter de haakjesgroep die op `start` opent, of 0. */
+function haakjesEinde(s: string, start: number): number {
+  if (s[start] !== '(') return 0
+  let diepte = 0
+  for (let i = start; i < s.length; i++) {
+    if (s[i] === '(') diepte++
+    else if (s[i] === ')') {
+      diepte--
+      if (diepte === 0) return i + 1
+    }
+  }
+  return 0
+}
+
+/**
+ * De lengte van één hele factor vooraan `s`: een getal, een letter, een
+ * functieaanroep met eigen haakjes of een haakjesgroep, elk met een
+ * eventuele macht erachter. Geeft 0 als er geen hele factor staat.
+ */
+function factorLengte(s: string): number {
+  const getal = /^\d+(?:\.\d+)?/.exec(s)
+  const naam = FUNCTIENAMEN.find((n) => s.startsWith(`${n}(`))
+  let i = 0
+  if (getal) i = getal[0].length
+  else if (naam) i = haakjesEinde(s, naam.length)
+  else if (s[0] === '(') i = haakjesEinde(s, 0)
+  else if (/^[a-z]/.test(s)) i = 1
+  if (i === 0) return 0
+  const macht = /^\^-?\d+(?:\.\d+)?/.exec(s.slice(i))
+  return macht ? i + macht[0].length : i
+}
+
+/** Tekens waar een noemer zonder haakjes op ophoudt. */
+const NOEMER_EINDE = ['', '+', '-', MAAL, '×']
+
+/**
+ * Zet haakjes om een noemer die de leerling zonder haakjes typte, zodat hij
+ * hetzelfde betekent als het opgeslagen antwoord: `1/xln(2)` wordt
+ * `1/(xln(2))` en `3/2sqrt(3x+1)` wordt `3/(2sqrt(3x+1))` (AFG-1173). Dat is
+ * ook wat de invoerregel toont (zie `toLatexPreview` in input.ts).
+ *
+ * Drie grenzen houden de volgorde van bewerkingen heel. De noemer bestaat
+ * alleen uit hele factoren; hij stopt bij de eerste plus of min; en hij stopt
+ * bij een maalteken — wie `1/x*ln(2)` typt, zet de `ln(2)` zelf buiten de
+ * breuk. Die ene factor krijgt dan toch haakjes, zodat de grens zichtbaar
+ * blijft als het maalteken straks weg is.
+ */
+function zetNoemerHaakjes(s: string): string {
+  let uit = ''
+  let i = 0
+  while (i < s.length) {
+    if (s[i] !== '/' || s[i + 1] === '(') {
+      uit += s[i]
+      i++
+      continue
+    }
+    let eind = i + 1
+    let factoren = 0
+    for (;;) {
+      const lengte = factorLengte(s.slice(eind))
+      if (lengte === 0) break
+      eind += lengte
+      factoren++
+    }
+    const erachter = s[eind] ?? ''
+    const maalteken = erachter === MAAL || erachter === '×'
+    if (factoren === 0 || !NOEMER_EINDE.includes(erachter) || (factoren === 1 && !maalteken)) {
+      uit += s[i]
+      i++
+      continue
+    }
+    uit += `/(${s.slice(i + 1, eind)})`
+    i = eind
+  }
+  return uit
+}
+
+/**
  * Haalt de haakjes weg die de breukknop om een noemer van één factor zet:
  * `6/(x^4)` wordt `6/x^4`, `(2x+2)/(sqrt(2x^2+4x))` wordt
  * `(2x+2)/sqrt(2x^2+4x)`. De teller blijft zoals hij is.
@@ -297,8 +381,9 @@ export function normalizeAnswer(raw: string): string {
     // 2*4, 2·4 en 2\cdot4 worden 2×4, en zijn dus niet hetzelfde als 24.
     // Naast een letter mag het teken wel weg: 3*x is 3x.
     .replace(/(\d)(?:\*|·|\\cdot)(?=\d)/g, '$1×')
-    .replace(/\*/g, '')
-    .replace(/·/g, '')
+    // De rest van de maaltekens verdwijnt verderop; eerst leest
+    // `zetNoemerHaakjes` ze nog als grens van een noemer (AFG-1173).
+    .replace(/[*·]/g, MAAL)
     // ^(5), ^(-1), ^(-0,5), ^(x) → ^5, ^-1, ^-0,5, ^x — alleen simpele
     // exponenten, zodat bv. e^(x+1) niet gelijk wordt aan e^x+1
     .replace(/\^\((-?\d+(?:[.,]\d+)?|-?[a-z])\)/g, '^$1')
@@ -314,8 +399,11 @@ export function normalizeAnswer(raw: string): string {
     // Het opgeslagen antwoord blijft het kale getal of de kale uitdrukking.
     // Een andere termvolgorde staat hieronder.
     .replace(/^[txhy]=/, '')
+  const metNoemerHaakjes = zetNoemerHaakjes(
+    haalEenheidWeg(latexNaarTypwijze(zonderOpmaak)),
+  )
   return haalTellerHaakjesWeg(
-    haalNoemerHaakjesWeg(haalEenheidWeg(latexNaarTypwijze(zonderOpmaak))),
+    haalNoemerHaakjesWeg(metNoemerHaakjes.replaceAll(MAAL, '')),
   )
 }
 
