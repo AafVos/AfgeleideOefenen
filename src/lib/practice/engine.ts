@@ -91,46 +91,6 @@ function haalEenheidWeg(s: string): string {
   return s.slice(0, gevonden.index)
 }
 
-/**
- * Ontleedt `(teller)/(noemer)` als dat de hele uitdrukking is: teller en
- * noemer staan allebei tussen een eigen paar haakjes dat precies op het eind
- * sluit. Staat er iets achter de laatste haakjes (`(1)/(2)x`) of sluiten de
- * haakjes niet in één keer het hele deel af, dan is het geen breukknop-vorm
- * en geeft dit null.
- */
-function ontleedHaakjesBreuk(s: string): { teller: string; noemer: string } | null {
-  if (s[0] !== '(') return null
-  let diepte = 0
-  let sluit = -1
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] === '(') diepte++
-    else if (s[i] === ')') {
-      diepte--
-      if (diepte === 0) {
-        sluit = i
-        break
-      }
-    }
-  }
-  if (sluit === -1 || s[sluit + 1] !== '/' || s[sluit + 2] !== '(' || s[s.length - 1] !== ')') {
-    return null
-  }
-  const teller = s.slice(1, sluit)
-  const noemerDeel = s.slice(sluit + 2)
-  let diepte2 = 0
-  for (let j = 0; j < noemerDeel.length; j++) {
-    if (noemerDeel[j] === '(') diepte2++
-    else if (noemerDeel[j] === ')') {
-      diepte2--
-      if (diepte2 === 0 && j !== noemerDeel.length - 1) return null
-    }
-  }
-  if (diepte2 !== 0) return null
-  const noemer = noemerDeel.slice(1, -1)
-  if (!teller || !noemer) return null
-  return { teller, noemer }
-}
-
 const KAAL_GETAL = /^\d+(\.\d+)?$/
 
 /**
@@ -169,46 +129,158 @@ function isFunctieAanroep(s: string): boolean {
 }
 
 /**
- * Eén factor, zonder een los vermenigvuldigteken erin: een kaal monomiaal of
- * precies één functieaanroep. Alleen dan mag de breukknop de haakjes om de
- * noemer weghalen (zie `haalBreukHaakjesWeg`).
+ * Of `s` precies één haakjesgroep is, eventueel met een macht erachter:
+ * `(x+4)`, `(3x-1)^2`. Dat telt als één factor; staat er nog iets voor of
+ * achter, dan is het een vermenigvuldiging en niet één factor.
  */
-function isEnkeleFactor(s: string): boolean {
-  return isMonomiaal(s) || isFunctieAanroep(s)
-}
-
-/**
- * Of `s` op het hoogste niveau (buiten haakjes) een `+` of `-` bevat, dus een
- * optelsom is. Een `-` vooraan telt niet mee: dat is alleen een teken.
- */
-function isOptelsom(s: string): boolean {
+function isHaakjesFactor(s: string): boolean {
+  if (s[0] !== '(') return false
   let diepte = 0
-  for (let i = 1; i < s.length; i++) {
+  for (let i = 0; i < s.length; i++) {
     if (s[i] === '(') diepte++
-    else if (s[i] === ')') diepte--
-    else if (diepte === 0 && (s[i] === '+' || s[i] === '-')) return true
+    else if (s[i] === ')') {
+      diepte--
+      if (diepte === 0) {
+        const achter = s.slice(i + 1)
+        return achter === '' || /^\^-?\d+(\.\d+)?$/.test(achter)
+      }
+    }
   }
   return false
 }
 
 /**
- * Haalt de buitenste haakjes van de breukknop (`(teller)/(noemer)`) weg,
- * behalve bij een kale getalbreuk zoals `(3)/(2)`: die blijft bewust
- * ongelijk aan `3/2` zonder answer_alternatives (zie engine.test.ts). Bij een
- * algebraïsche breuk — met een letter, een wortel, een macht, ... — zet de
- * breukknop dezelfde overbodige haakjes neer, en die strippen we wel.
- *
- * Dat mag alleen als de haakjes zelf geen betekenis dragen: staat de teller
- * een optelsom (`3x^2+3`), of bestaat de noemer uit meer dan één factor
- * (`2sqrt(x)`, `x ln(2)`), dan verandert het weghalen van de haakjes de
- * volgorde van bewerkingen — zie AFG-1087.
+ * Eén factor, zonder een los vermenigvuldigteken erin: een kaal monomiaal,
+ * precies één functieaanroep, of precies één haakjesgroep. Alleen dan mogen
+ * de haakjes om een noemer weg (zie `haalNoemerHaakjesWeg`).
  */
-function haalBreukHaakjesWeg(s: string): string {
-  const ontleed = ontleedHaakjesBreuk(s)
-  if (!ontleed) return s
-  if (KAAL_GETAL.test(ontleed.teller) && KAAL_GETAL.test(ontleed.noemer)) return s
-  if (isOptelsom(ontleed.teller) || !isEnkeleFactor(ontleed.noemer)) return s
-  return `${ontleed.teller}/${ontleed.noemer}`
+function isEnkeleFactor(s: string): boolean {
+  return isMonomiaal(s) || isFunctieAanroep(s) || isHaakjesFactor(s)
+}
+
+/**
+ * Haalt de haakjes weg die de breukknop om een noemer van één factor zet:
+ * `6/(x^4)` wordt `6/x^4`, `(2x+2)/(sqrt(2x^2+4x))` wordt
+ * `(2x+2)/sqrt(2x^2+4x)`. De teller blijft zoals hij is.
+ *
+ * Twee voorwaarden houden de volgorde van bewerkingen heel (AFG-1087):
+ * de noemer bestaat uit precies één factor — bij `2sqrt(x)` of `x ln(2)`
+ * blijven de haakjes dus staan — en de term houdt daar op. Komt er nog een
+ * factor achter (`(1)/(2)cos(x)`), dan zouden de haakjes gaan schuiven.
+ */
+function haalNoemerHaakjesWeg(s: string): string {
+  let uit = ''
+  let i = 0
+  while (i < s.length) {
+    if (s[i] !== '/' || s[i + 1] !== '(') {
+      uit += s[i]
+      i++
+      continue
+    }
+    let diepte = 0
+    let sluit = -1
+    for (let j = i + 1; j < s.length; j++) {
+      if (s[j] === '(') diepte++
+      else if (s[j] === ')') {
+        diepte--
+        if (diepte === 0) {
+          sluit = j
+          break
+        }
+      }
+    }
+    const noemer = sluit === -1 ? '' : s.slice(i + 2, sluit)
+    const na = sluit === s.length - 1 ? '' : s[sluit + 1]
+    const eindeVanTerm = na === '' || na === '+' || na === '-'
+    if (sluit === -1 || !noemer || !isEnkeleFactor(noemer) || !eindeVanTerm) {
+      uit += s[i]
+      i++
+      continue
+    }
+    uit += `/${noemer}`
+    i = sluit + 1
+  }
+  return uit
+}
+
+/**
+ * De noemer direct achter een deelstreep. Staat hij tussen haakjes, dan is
+ * dat precies die groep: bij `/(2)x` is de noemer `2` en is de `x` een losse
+ * factor erachter. Zonder haakjes loopt de noemer tot het eind van de term,
+ * zoals de site `1/2x` ook als één breuk toont: bij `/3x` is dat `3x`.
+ */
+function noemerAchterStreep(achter: string): string {
+  if (achter[0] === '(') {
+    let diepte = 0
+    for (let i = 0; i < achter.length; i++) {
+      if (achter[i] === '(') diepte++
+      else if (achter[i] === ')') {
+        diepte--
+        if (diepte === 0) return achter.slice(1, i)
+      }
+    }
+    return achter
+  }
+  let diepte = 0
+  for (let i = 0; i < achter.length; i++) {
+    if (achter[i] === '(') diepte++
+    else if (achter[i] === ')') diepte--
+    else if (diepte === 0 && (achter[i] === '+' || achter[i] === '-')) {
+      if (achter[i - 1] !== '^') return achter.slice(0, i)
+    }
+  }
+  return achter
+}
+
+/**
+ * Haalt haakjes om een teller weg die uit één factor bestaat, ook als er
+ * achter de noemer nog iets staat: `(14)/(x+4)^2` is hetzelfde als
+ * `14/(x+4)^2`, en `(1)/(2sqrt(x))` hetzelfde als `1/(2sqrt(x))`. De noemer
+ * houdt zijn eigen haakjes, dus de volgorde van bewerkingen verandert niet
+ * (AFG-1087).
+ *
+ * Twee gevallen blijven staan: een kale getalbreuk zoals `(3)/(2)` — die
+ * blijft bewust ongelijk aan `3/2` zonder answer_alternatives (zie
+ * engine.test.ts) — en haakjes waar een letter, cijfer of sluithaakje vóór
+ * staat: daar betekenen ze een vermenigvuldiging (`2(3)/(x)`).
+ */
+function haalTellerHaakjesWeg(s: string): string {
+  let uit = ''
+  let i = 0
+  while (i < s.length) {
+    if (s[i] !== '(') {
+      uit += s[i]
+      i++
+      continue
+    }
+    let diepte = 0
+    let sluit = -1
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === '(') diepte++
+      else if (s[j] === ')') {
+        diepte--
+        if (diepte === 0) {
+          sluit = j
+          break
+        }
+      }
+    }
+    if (sluit === -1) {
+      uit += s.slice(i)
+      break
+    }
+    const inhoud = s.slice(i + 1, sluit)
+    const achter = s.slice(sluit + 1)
+    const ervoor = i === 0 ? '' : s[i - 1]
+    const magWeg =
+      !/[a-z0-9)]/.test(ervoor) &&
+      achter[0] === '/' &&
+      isEnkeleFactor(inhoud) &&
+      !(KAAL_GETAL.test(inhoud) && KAAL_GETAL.test(noemerAchterStreep(achter.slice(1))))
+    uit += magWeg ? inhoud : `(${haalTellerHaakjesWeg(inhoud)})`
+    i = sluit + 1
+  }
+  return uit
 }
 
 export function normalizeAnswer(raw: string): string {
@@ -227,9 +299,9 @@ export function normalizeAnswer(raw: string): string {
     .replace(/(\d)(?:\*|·|\\cdot)(?=\d)/g, '$1×')
     .replace(/\*/g, '')
     .replace(/·/g, '')
-    // ^(5), ^(-1), ^(x) → ^5, ^-1, ^x — alleen simpele exponenten, zodat
-    // bv. e^(x+1) niet gelijk wordt aan e^x+1
-    .replace(/\^\((-?\d+|-?[a-z])\)/g, '^$1')
+    // ^(5), ^(-1), ^(-0,5), ^(x) → ^5, ^-1, ^-0,5, ^x — alleen simpele
+    // exponenten, zodat bv. e^(x+1) niet gelijk wordt aan e^x+1
+    .replace(/\^\((-?\d+(?:[.,]\d+)?|-?[a-z])\)/g, '^$1')
     .replace(/x\^1\b/g, 'x')
     .replace(/\+-/g, '-')
     .replace(/−/g, '-')
@@ -242,7 +314,9 @@ export function normalizeAnswer(raw: string): string {
     // Het opgeslagen antwoord blijft het kale getal of de kale uitdrukking.
     // Een andere termvolgorde staat hieronder.
     .replace(/^[txhy]=/, '')
-  return haalBreukHaakjesWeg(haalEenheidWeg(latexNaarTypwijze(zonderOpmaak)))
+  return haalTellerHaakjesWeg(
+    haalNoemerHaakjesWeg(haalEenheidWeg(latexNaarTypwijze(zonderOpmaak))),
+  )
 }
 
 /**

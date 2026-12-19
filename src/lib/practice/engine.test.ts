@@ -287,6 +287,52 @@ describe('answersMatch', () => {
     expect(answersMatch('(x)/(sqrt(x^2+4))', 'x/sqrt(x^2 + 4)')).toBe(true)
   })
 
+  // AFG-1161: de breukknop zet haakjes om de teller en om de noemer, ook
+  // midden in een som (`1 - (1)/(x^(2))`). Zijn die haakjes alleen een andere
+  // schrijfwijze, dan hoort het antwoord goed te zijn. Een noemer van meer
+  // dan één factor houdt zijn haakjes wel (AFG-1087 hierboven).
+  it('rekent de haakjes van de breukknop midden in een som goed', () => {
+    expect(answersMatch('9x^(2)-(6)/(x^(4))', '9x^2 - 6/x^4')).toBe(true)
+    expect(answersMatch('2x+(3)/((x+1)^(2))', '2x + 3/(x + 1)^2')).toBe(true)
+    expect(answersMatch('-(4)/(x^(3))+(3)/(x^(4))', '-4/x^3 + 3/x^4')).toBe(true)
+    expect(answersMatch('(2x+2)/(sqrt(2x^(2)+4x))', '(2x+2)/sqrt(2x^2+4x)')).toBe(true)
+    expect(answersMatch('(2x(x+1)-x^(2))/((x+1)^(2))', '(2x(x + 1) - x^2)/(x + 1)^2')).toBe(
+      true,
+    )
+
+    // Een noemer van meer dan één factor houdt zijn haakjes: zonder die
+    // haakjes staat er iets anders.
+    expect(answersMatch('1/2sqrt(x)', '1/(2*sqrt(x))')).toBe(false)
+    expect(answersMatch('1+1/2sqrt(x)', '1 + 1/(2*sqrt(x))')).toBe(false)
+    // Komt er nog een factor achter de noemer, dan blijven de haakjes ook staan.
+    expect(answersMatch('(1)/(2)cos(x)', 'cos(x)/2')).toBe(false)
+    expect(answersMatch('1+(1)/(2)cos(x)', '1 + cos(x)/2')).toBe(false)
+  })
+
+  // AFG-1161: haakjes om een teller die uit één factor bestaat, en haakjes om
+  // een macht met een kommagetal, zijn alleen een andere schrijfwijze. De
+  // noemer houdt wel zijn eigen haakjes, zodat de volgorde van bewerkingen
+  // niet verandert (AFG-1087 hierboven).
+  it('rekent extra haakjes om de teller en om een macht met een kommagetal goed', () => {
+    expect(answersMatch('(1)/(2*sqrt(x))', '1/(2*sqrt(x))')).toBe(true)
+    expect(answersMatch('(14)/(x+4)^(2)', '14/(x + 4)^2')).toBe(true)
+    expect(answersMatch('(x)/(2ln(2))', 'x/(2*ln(2))')).toBe(true)
+    expect(answersMatch('-(1)/(2sqrt(x))', '-1/(2*sqrt(x))')).toBe(true)
+    expect(answersMatch('0,5x^(-0,5)', '1/(2*sqrt(x))', ['0,5x^-0,5'])).toBe(true)
+    expect(answersMatch('x^(-0,5)', 'x^-0,5')).toBe(true)
+    expect(answersMatch('x^(2,5)', 'x^2,5')).toBe(true)
+
+    // Een som in de teller houdt zijn haakjes: die dragen betekenis.
+    expect(answersMatch('(x+4)/(2)', 'x+4/2')).toBe(false)
+    // Een kale getalbreuk blijft ongelijk zonder answer_alternatives.
+    expect(answersMatch('(3)/(2)', '3/2')).toBe(false)
+    expect(answersMatch('(3)/2', '3/2')).toBe(false)
+    // Haakjes die een vermenigvuldiging aangeven, blijven staan.
+    expect(answersMatch('2(3)/(x)', '23/x')).toBe(false)
+    // Een macht met een som erin houdt zijn haakjes ook.
+    expect(answersMatch('e^(x+1)', 'e^x+1')).toBe(false)
+  })
+
   it('haalt geen langere formule of losse letter weg', () => {
     expect(answersMatch("f'(x) = 2", '2')).toBe(false)
     expect(answersMatch('2x', '2')).toBe(false)
