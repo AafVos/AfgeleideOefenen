@@ -117,6 +117,15 @@ describe('uitlegvideo-adressen', () => {
     }
   })
 
+  it('noemt letterlijke zoektermen in de omschrijving van de drukste video-s (AFG-1151)', () => {
+    expect(getUitlegVideo('quotientregel-bij-een-breuk')?.description.toLowerCase()).toContain(
+      'afgeleide breuk',
+    )
+    expect(getUitlegVideo('somregel-of-productregel')?.description.toLowerCase()).toContain(
+      'afgeleide productregel',
+    )
+  })
+
   it('zet elke video in de sitemap', () => {
     const urls = sitemap().map((item) => item.url)
     expect(urls.some((url) => url.endsWith('/nl/uitleg-videos'))).toBe(true)

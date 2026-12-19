@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
 import sitemap from '@/app/sitemap'
@@ -8,6 +11,7 @@ import {
   PRODUCTREGEL_FAQ,
   PRODUCTREGEL_FORMULE,
   PRODUCTREGEL_OMSCHRIJVING,
+  PRODUCTREGEL_OOK_GEZOCHT_ALS,
   PRODUCTREGEL_PAD,
   PRODUCTREGEL_STAPPEN,
   PRODUCTREGEL_TITEL,
@@ -73,6 +77,23 @@ describe('productregel-pagina', () => {
       expect(voorbeeld.stappen[3]).toMatch(/^Stap 3\./)
       expect(voorbeeld.stappen.join(' ')).not.toMatch(/\$[uv]\(/)
     }
+  })
+
+  it('toont zichtbare synoniemen onder de H1, voor zoekopdrachten als "afgeleide productregel" (AFG-1151)', () => {
+    expect(PRODUCTREGEL_OOK_GEZOCHT_ALS.length).toBeGreaterThan(0)
+    expect(PRODUCTREGEL_OOK_GEZOCHT_ALS).toContain('product van twee functies')
+    for (const vorm of PRODUCTREGEL_OOK_GEZOCHT_ALS) {
+      expect(vorm.length).toBeGreaterThan(0)
+    }
+
+    const pagina = readFileSync(
+      fileURLToPath(
+        new URL('../../app/[locale]/(paginas)/theorie/productregel/page.tsx', import.meta.url),
+      ),
+      'utf8',
+    )
+    expect(pagina).toContain('PRODUCTREGEL_OOK_GEZOCHT_ALS')
+    expect(pagina).toContain('Ook gezocht als')
   })
 
   it('staat in de sitemap en de overzichtskaart wijst ernaar', () => {

@@ -8,6 +8,7 @@ import {
   PRODUCTREGEL_FORMULE,
   PRODUCTREGEL_OEFENEN,
   PRODUCTREGEL_OMSCHRIJVING,
+  PRODUCTREGEL_OOK_GEZOCHT_ALS,
   PRODUCTREGEL_PAD,
   PRODUCTREGEL_STAPPEN,
   PRODUCTREGEL_TITEL,
@@ -52,6 +53,10 @@ export default async function ProductregelPage({
       />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{PRODUCTREGEL_TITEL}</h1>
+
+      <p className="mt-2 text-sm text-text-muted">
+        Ook gezocht als: {PRODUCTREGEL_OOK_GEZOCHT_ALS.join(', ')}.
+      </p>
 
       <Suspense fallback={null}>
         <YoutubeWelkom

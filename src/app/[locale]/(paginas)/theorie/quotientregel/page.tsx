@@ -8,6 +8,7 @@ import {
   QUOTIENTREGEL_FORMULE,
   QUOTIENTREGEL_OEFENEN,
   QUOTIENTREGEL_OMSCHRIJVING,
+  QUOTIENTREGEL_OOK_GEZOCHT_ALS,
   QUOTIENTREGEL_PAD,
   QUOTIENTREGEL_STAPPEN,
   QUOTIENTREGEL_TITEL,
@@ -53,6 +54,10 @@ export default async function QuotientregelPage({
       />
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Theorie</p>
       <h1 className="mt-2 font-serif text-4xl text-text sm:text-[2.75rem]">{QUOTIENTREGEL_TITEL}</h1>
+
+      <p className="mt-2 text-sm text-text-muted">
+        Ook gezocht als: {QUOTIENTREGEL_OOK_GEZOCHT_ALS.join(', ')}.
+      </p>
 
       <Suspense fallback={null}>
         <YoutubeWelkom

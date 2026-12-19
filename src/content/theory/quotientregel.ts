@@ -26,6 +26,16 @@ export const QUOTIENTREGEL_OMSCHRIJVING =
  */
 export const QUOTIENTREGEL_ANTWOORD_EERST = 'Bij de quotiëntregel geldt f′ = (g′·h − g·h′)/h².'
 
+/**
+ * Zichtbare regel "Ook gezocht als" onder de H1 (AFG-1151), zelfde patroon
+ * als `ookGezochtAls` in `src/content/voorbeelden.ts`: andere manieren
+ * waarop leerlingen naar deze regel zoeken.
+ */
+export const QUOTIENTREGEL_OOK_GEZOCHT_ALS = [
+  'afgeleide van een breuk',
+  'afgeleide breuk',
+] as const
+
 export type QuotientregelVraag = {
   vraag: string
   antwoord: string

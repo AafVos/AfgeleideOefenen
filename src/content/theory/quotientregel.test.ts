@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
 import sitemap from '@/app/sitemap'
@@ -8,6 +11,7 @@ import {
   QUOTIENTREGEL_FAQ,
   QUOTIENTREGEL_FORMULE,
   QUOTIENTREGEL_OMSCHRIJVING,
+  QUOTIENTREGEL_OOK_GEZOCHT_ALS,
   QUOTIENTREGEL_PAD,
   QUOTIENTREGEL_STAPPEN,
   QUOTIENTREGEL_TITEL,
@@ -75,6 +79,23 @@ describe('quotientregel-pagina', () => {
       expect(voorbeeld.stappen[3]).toMatch(/^Stap 3\./)
       expect(voorbeeld.stappen.join(' ')).not.toMatch(/\$[uv]\(/)
     }
+  })
+
+  it('toont zichtbare synoniemen onder de H1, voor zoekopdrachten als "afgeleide breuk" (AFG-1151)', () => {
+    expect(QUOTIENTREGEL_OOK_GEZOCHT_ALS.length).toBeGreaterThan(0)
+    expect(QUOTIENTREGEL_OOK_GEZOCHT_ALS).toContain('afgeleide breuk')
+    for (const vorm of QUOTIENTREGEL_OOK_GEZOCHT_ALS) {
+      expect(vorm.length).toBeGreaterThan(0)
+    }
+
+    const pagina = readFileSync(
+      fileURLToPath(
+        new URL('../../app/[locale]/(paginas)/theorie/quotientregel/page.tsx', import.meta.url),
+      ),
+      'utf8',
+    )
+    expect(pagina).toContain('QUOTIENTREGEL_OOK_GEZOCHT_ALS')
+    expect(pagina).toContain('Ook gezocht als')
   })
 
   it('staat in de sitemap en de overzichtskaart wijst ernaar', () => {
