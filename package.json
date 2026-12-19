@@ -56,7 +56,8 @@
       "undici": "^6.29.1"
     },
     "glob": "^14.0.3",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.10",
+    "terser": "^5.51.3"
   },
   "packageManager": "npm@11.21.1"
 }
