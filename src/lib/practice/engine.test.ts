@@ -271,13 +271,10 @@ describe('answersMatch', () => {
   })
 
   // AFG-1087: regressie van AFG-1068. De breukknop mag haakjes om een som in
-  // de teller, of om een noemer die uit meer dan één factor bestaat, niet
-  // weghalen: dat verandert de volgorde van bewerkingen (een leerling die ze
-  // zelf weglaat, rekent dan iets anders uit).
-  it('rekent een breukknop met een som in de teller of meer dan één factor in de noemer niet gelijk zonder haakjes', () => {
+  // de teller niet weghalen: dat verandert de volgorde van bewerkingen (een
+  // leerling die ze zelf weglaat, rekent dan iets anders uit).
+  it('rekent een som in de teller niet gelijk zonder haakjes', () => {
     expect(answersMatch('3x^2+3/2sqrt(x^3+3x)', '(3x^2+3)/(2*sqrt(x^3+3x))', [])).toBe(false)
-    expect(answersMatch('1/xln(2)', '1/(x ln(2))', ['(1)/(X*ln(2))'])).toBe(false)
-    expect(answersMatch('3/2sqrt(3x+1)', '3/(2*sqrt(3x+1))', ['(3)/(2sqrt(3x+1))'])).toBe(false)
     expect(
       answersMatch('x+2/(2x+3)sqrt(2x+3)', '(x + 2)/((2x + 3)*sqrt(2x + 3))', []),
     ).toBe(false)
@@ -287,10 +284,34 @@ describe('answersMatch', () => {
     expect(answersMatch('(x)/(sqrt(x^2+4))', 'x/sqrt(x^2 + 4)')).toBe(true)
   })
 
+  // AFG-1173: typt een leerling een deelstreep zonder haakjes om de noemer,
+  // dan hoort alles wat er als impliciet product achteraan komt onder de
+  // streep: `1/xln(2)` is 1/(x·ln 2). Dat is ook precies wat de invoerregel
+  // laat zien (zie input.test.ts), dus we rekenen af op wat de leerling zelf
+  // op het scherm ziet.
+  it('rekent een noemer zonder haakjes als het hele impliciete product', () => {
+    expect(answersMatch('1/xln(2)', '1/(x ln(2))', ['(1)/(X*ln(2))'])).toBe(true)
+    expect(answersMatch('3/2sqrt(3x+1)', '3/(2*sqrt(3x+1))', ['(3)/(2sqrt(3x+1))'])).toBe(true)
+    expect(answersMatch('1/2sqrt(x)', '1/(2*sqrt(x))')).toBe(true)
+    expect(answersMatch('1+1/2sqrt(x)', '1 + 1/(2*sqrt(x))')).toBe(true)
+    expect(answersMatch('1/2x', '1/(2x)')).toBe(true)
+    expect(answersMatch('1/2x^2', '1/(2x^2)')).toBe(true)
+
+    // Grens 1: een maalteken zet de rest juist búiten de breuk — de
+    // invoerregel toont `1/x*ln(2)` ook als (1/x)·ln(2).
+    expect(answersMatch('1/x*ln(2)', '1/(x ln(2))')).toBe(false)
+    // Grens 2: de noemer stopt bij de eerste plus of min. 2/(2x) + 5 is
+    // iets anders dan 2/(2x+5).
+    expect(answersMatch('2/2x+5', '2/(2x+5)')).toBe(false)
+    expect(answersMatch('ln(2x+1)+2x/2x+1', 'ln(2x+1)+2x/(2x+1)')).toBe(false)
+    // Grens 3: alleen hele factoren. Een som in de teller houdt zijn haakjes.
+    expect(answersMatch('3x^2+3/2sqrt(x^3+3x)', '(3x^2+3)/(2*sqrt(x^3+3x))', [])).toBe(false)
+  })
+
   // AFG-1161: de breukknop zet haakjes om de teller en om de noemer, ook
   // midden in een som (`1 - (1)/(x^(2))`). Zijn die haakjes alleen een andere
-  // schrijfwijze, dan hoort het antwoord goed te zijn. Een noemer van meer
-  // dan één factor houdt zijn haakjes wel (AFG-1087 hierboven).
+  // schrijfwijze, dan hoort het antwoord goed te zijn. Komt er achter de
+  // noemer nog een factor, dan blijven de haakjes staan (AFG-1087 hierboven).
   it('rekent de haakjes van de breukknop midden in een som goed', () => {
     expect(answersMatch('9x^(2)-(6)/(x^(4))', '9x^2 - 6/x^4')).toBe(true)
     expect(answersMatch('2x+(3)/((x+1)^(2))', '2x + 3/(x + 1)^2')).toBe(true)
@@ -300,19 +321,19 @@ describe('answersMatch', () => {
       true,
     )
 
-    // Een noemer van meer dan één factor houdt zijn haakjes: zonder die
-    // haakjes staat er iets anders.
-    expect(answersMatch('1/2sqrt(x)', '1/(2*sqrt(x))')).toBe(false)
-    expect(answersMatch('1+1/2sqrt(x)', '1 + 1/(2*sqrt(x))')).toBe(false)
+    // Een noemer zonder haakjes loopt door tot het eind van de term, dus die
+    // haakjes zijn alleen een andere schrijfwijze (AFG-1173).
+    expect(answersMatch('1/2sqrt(x)', '1/(2*sqrt(x))')).toBe(true)
+    expect(answersMatch('1+1/2sqrt(x)', '1 + 1/(2*sqrt(x))')).toBe(true)
     // Komt er nog een factor achter de noemer, dan blijven de haakjes ook staan.
     expect(answersMatch('(1)/(2)cos(x)', 'cos(x)/2')).toBe(false)
     expect(answersMatch('1+(1)/(2)cos(x)', '1 + cos(x)/2')).toBe(false)
   })
 
   // AFG-1161: haakjes om een teller die uit één factor bestaat, en haakjes om
-  // een macht met een kommagetal, zijn alleen een andere schrijfwijze. De
-  // noemer houdt wel zijn eigen haakjes, zodat de volgorde van bewerkingen
-  // niet verandert (AFG-1087 hierboven).
+  // een macht met een kommagetal, zijn alleen een andere schrijfwijze. Een
+  // som in de teller houdt zijn haakjes wel, zodat de volgorde van
+  // bewerkingen niet verandert (AFG-1087 hierboven).
   it('rekent extra haakjes om de teller en om een macht met een kommagetal goed', () => {
     expect(answersMatch('(1)/(2*sqrt(x))', '1/(2*sqrt(x))')).toBe(true)
     expect(answersMatch('(14)/(x+4)^(2)', '14/(x + 4)^2')).toBe(true)
