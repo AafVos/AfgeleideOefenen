@@ -7,7 +7,21 @@
  * Docs: https://ai.google.dev/api/generate-content
  */
 
-const DEFAULT_MODEL = 'gemini-2.5-flash'
+/**
+ * Welk model de extra controle gebruikt. Expliciet vastgelegd, niet via een
+ * variabele: zo staat zwart op wit waar de antwoorden van leerlingen langs
+ * gaan, en valt een wissel op in de geschiedenis van dit bestand.
+ *
+ * Stond tot 19 december 2026 op `gemini-2.5-flash`. Google heeft dat model op
+ * 2 november 2026 afgeschaft; aanvragen worden sinds 1 december omgeleid naar
+ * `gemini-3.5-flash-lite`. Vanaf 1 november kwam er geen enkel antwoord meer
+ * terug (AFG-1162), dus vragen we dat vervangende model nu zelf aan in plaats
+ * van op een omleiding te vertrouwen.
+ *
+ * Wissel je dit: kijk eerst op https://aistudio.google.com/docs/models of het
+ * nieuwe model niet zelf al afgeschaft is, en werk deze opmerking bij.
+ */
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models'
 
 export type GeminiJsonResponse<T> =

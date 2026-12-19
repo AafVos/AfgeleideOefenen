@@ -459,6 +459,24 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['video_aanvragen']['Insert']>
         Relationships: []
       }
+      /**
+       * Migratie 0100: mislukte extra AI-controles, geteld per dag. Alleen
+       * technische foutmeldingen; schrijven gaat via
+       * `ai_controle_fout_melden`.
+       */
+      ai_controle_fouten: {
+        Row: {
+          dag: string
+          site: SiteVariant
+          fase: string
+          melding: string
+          aantal: number
+          laatst_op: string
+        }
+        Insert: Database['public']['Tables']['ai_controle_fouten']['Row']
+        Update: Partial<Database['public']['Tables']['ai_controle_fouten']['Row']>
+        Relationships: []
+      }
     }
     Views: {
       /** Migratie 0080: hoe vaak elke examenvraag gevraagd is. */
@@ -505,6 +523,14 @@ export type Database = {
       site_meting_onderhoud: {
         Args: Record<string, never>
         Returns: number
+      }
+      /**
+       * Migratie 0100: één mislukte extra AI-controle bijtellen. Alleen de
+       * service role mag dit.
+       */
+      ai_controle_fout_melden: {
+        Args: { p_site: SiteVariant; p_fase: string; p_melding: string }
+        Returns: null
       }
     }
     Enums: Record<string, never>

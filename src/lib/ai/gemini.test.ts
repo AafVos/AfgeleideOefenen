@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { generateJson, repairLatexBackslashes } from './gemini'
+import { DEFAULT_MODEL, generateJson, repairLatexBackslashes } from './gemini'
 
 /** Minimale geldige Gemini-response, met `text` overschrijfbaar per test. */
 function geminiResponse(text: string) {
@@ -97,6 +97,19 @@ describe('generateJson', () => {
       error: 'GEMINI_API_KEY is niet geconfigureerd.',
     })
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  // AFG-1162: `gemini-2.5-flash` is afgeschaft en gaf vanaf 1 november 2026
+  // niets meer terug. Welk model we aanvragen, hoort dus vast te liggen en
+  // niet op een omleiding van Google te steunen.
+  it('vraagt het vastgelegde model aan, niet een afgeschaft model', async () => {
+    expect(DEFAULT_MODEL).toBe('gemini-3.5-flash-lite')
+
+    vi.mocked(fetch).mockResolvedValue(jsonResponse(geminiResponse('{"a": 1}')))
+    await generateJson('vraag')
+
+    const url = String(vi.mocked(fetch).mock.calls[0][0])
+    expect(url).toContain(`/models/${DEFAULT_MODEL}:generateContent`)
   })
 
   it('geeft een foutmelding als fetch een netwerkfout gooit', async () => {

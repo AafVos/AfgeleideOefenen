@@ -15,6 +15,7 @@
  */
 
 import { checkWrongAnswerNew } from '@/lib/ai/check-answer-new'
+import { noteerAiControleFout } from '@/lib/ai/fout-logboek'
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
 
 import { answersMatch, cleanTimeSpentSec } from './engine'
@@ -94,14 +95,20 @@ export async function kijkAntwoordNa({
  * Fout volgens de tekstvergelijking. Vraag de AI of het toch hetzelfde
  * antwoord is, anders opgeschreven. Lezen mag met de gewone rechten, maar het
  * wegschrijven van een gevonden notatie gaat via de service role.
+ *
+ * Mislukt de controle, dan gaat de foutmelding ook de database in
+ * (`ai_controle_fouten`, AFG-1162). Alleen in de log was niet genoeg: zo lag
+ * deze controle vanaf 1 november 2026 zeven weken stil zonder dat het opviel.
  */
 async function extraControle(questionId: string, userAnswer: string): Promise<Nakijkuitslag> {
+  let service: ReturnType<typeof createServiceRoleClient> | null = null
   try {
-    const service = createServiceRoleClient()
+    service = createServiceRoleClient()
     const uitkomst = await checkWrongAnswerNew(service, questionId, userAnswer)
 
     if ('error' in uitkomst) {
       console.error('[nakijken] extra controle mislukt:', uitkomst.error)
+      await noteerAiControleFout(service, 'antwoord-controle', uitkomst.error)
       return {
         goed: false,
         viaExtraControle: false,
@@ -122,6 +129,7 @@ async function extraControle(questionId: string, userAnswer: string): Promise<Na
     }
   } catch (e) {
     console.error('[nakijken] extra controle viel om:', e)
+    await noteerAiControleFout(service, 'antwoord-controle', e)
     return {
       goed: false,
       viaExtraControle: false,
