@@ -111,6 +111,25 @@ describe('toLatexPreview', () => {
       expect(toLatexPreview('1/2x+3')).toBe('\\dfrac{1}{2x}+3')
     })
 
+    // AFG-1173: alles wat als impliciet product achter de streep staat, hoort
+    // onder de streep — dezelfde regel als bij het nakijken (engine.test.ts).
+    it('zet het hele impliciete product achter de streep onder de streep', () => {
+      expect(toLatexPreview('1/xln(2)')).toBe('\\dfrac{1}{xln(2)}')
+      expect(toLatexPreview('3/2sqrt(3x+1)')).toBe('\\dfrac{3}{2\\sqrt{3x+1}}')
+      expect(toLatexPreview('1/2sqrt(x)')).toBe('\\dfrac{1}{2\\sqrt{x}}')
+      expect(toLatexPreview('1/2x^2')).toBe('\\dfrac{1}{2x^{2}}')
+      expect(toLatexPreview('1/xln2')).toBe('\\dfrac{1}{xln2}')
+      expect(toLatexPreview('1/2x')).toBe('\\dfrac{1}{2x}')
+    })
+
+    it('stopt de noemer bij een maalteken en bij een plus of min', () => {
+      expect(toLatexPreview('1/x*ln(2)')).toBe('\\dfrac{1}{x}\\cdot ln(2)')
+      expect(toLatexPreview('2/2x+5')).toBe('\\dfrac{2}{2x}+5')
+      expect(toLatexPreview('3x^2+3/2sqrt(x^3+3x)')).toBe(
+        '3x^{2}+\\dfrac{3}{2\\sqrt{x^{3}+3x}}',
+      )
+    })
+
     it('lege teller of noemer krijgt een placeholder-vakje', () => {
       expect(toLatexPreview('()/(x)')).toBe('\\dfrac{\\square}{x}')
       expect(toLatexPreview('(x)/()')).toBe('\\dfrac{x}{\\square}')

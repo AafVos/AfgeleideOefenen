@@ -62,11 +62,9 @@ export function toLatexPreview(raw: string): string {
   s = s.replace(/\(([^()]*)\)\s*\/\s*\(([^()]*)\)/g, (_m, a: string, b: string) =>
     `\\dfrac{${a.trim() || '\\square'}}{${b.trim() || '\\square'}}`,
   )
-  // num/den met simpele tokens
-  s = s.replace(
-    /(^|[\s(+\-*/=,])(-?[A-Za-z0-9.]+)\s*\/\s*(-?[A-Za-z0-9.]+)(?=$|[\s)+\-*/=,])/g,
-    '$1\\dfrac{$2}{$3}',
-  )
+  // num/den zonder haakjes: de noemer is alles wat er als impliciet product
+  // achter de streep staat
+  s = kaleBreuken(s)
 
   // pi → \pi. Een cijfer ervoor (`2pi`) is geen woordgrens, dus die
   // telt niet als begin van het woord.
@@ -76,6 +74,101 @@ export function toLatexPreview(raw: string): string {
   s = s.replace(/\*|·/g, '\\cdot ')
 
   return s
+}
+
+/** Het teken direct vóór een kale teller mag niets anders zijn dan dit. */
+const VOOR_TELLER = /[\s(+\-*/=,]/
+/** Het teken direct achter een kale noemer mag niets anders zijn dan dit. */
+const NA_NOEMER = /[\s)+\-*/=,]/
+
+/**
+ * De positie net achter de groep die op `start` opent, of 0 als die groep
+ * niet netjes sluit.
+ */
+function groepEinde(s: string, start: number, open: string, sluit: string): number {
+  if (s[start] !== open) return 0
+  let diepte = 0
+  for (let i = start; i < s.length; i++) {
+    if (s[i] === open) diepte++
+    else if (s[i] === sluit) {
+      diepte--
+      if (diepte === 0) return i + 1
+    }
+  }
+  return 0
+}
+
+/**
+ * De lengte van één hele factor vooraan `s`: een reeks cijfers en letters,
+ * een `\sqrt{…}`, een vakje, of een haakjesgroep — elk met een eventuele
+ * macht `^{…}` erachter. Geeft 0 als er geen hele factor staat.
+ */
+function factorLengte(s: string): number {
+  let i = 0
+  if (s.startsWith('\\sqrt')) i = groepEinde(s, '\\sqrt'.length, '{', '}')
+  else if (s.startsWith('\\square')) i = '\\square'.length
+  else if (s[0] === '(') i = groepEinde(s, 0, '(', ')')
+  else i = /^[A-Za-z0-9.]+/.exec(s)?.[0].length ?? 0
+  if (i === 0) return 0
+  const metMacht = s[i] === '^' ? groepEinde(s, i + 1, '{', '}') : 0
+  return metMacht || i
+}
+
+/**
+ * De lengte van de noemer achter een deelstreep zonder haakjes: zoveel hele
+ * factoren achter elkaar als er staan. De noemer stopt dus bij een maalteken,
+ * bij een plus of min, en aan het eind van de term — precies zoals het
+ * nakijken het leest (AFG-1173, zie `normalizeAnswer` in engine.ts).
+ */
+function noemerLengte(s: string): number {
+  let i = 0
+  while (i < s.length) {
+    const lengte = factorLengte(s.slice(i))
+    if (lengte === 0) break
+    i += lengte
+  }
+  return i
+}
+
+/**
+ * Maakt van `a/b` een `\dfrac{a}{b}` zolang de teller één simpel token is en
+ * de noemer uit hele factoren bestaat. `1/xln(2)` wordt zo
+ * `\dfrac{1}{xln(2)}`; `1/x*ln(2)` houdt de `ln(2)` buiten de breuk.
+ */
+function kaleBreuken(s: string): string {
+  let uit = ''
+  let i = 0
+  while (i < s.length) {
+    if (s[i] !== '/' || s[i + 1] === '(') {
+      uit += s[i]
+      i++
+      continue
+    }
+    const token = /[A-Za-z0-9.]+$/.exec(uit)?.[0]
+    const voorToken = token ? uit.length - token.length - 1 : -1
+    const metMin =
+      token !== undefined &&
+      uit[voorToken] === '-' &&
+      (voorToken === 0 || VOOR_TELLER.test(uit[voorToken - 1]))
+    const teller = token === undefined ? undefined : metMin ? `-${token}` : token
+    const voor = uit[metMin ? voorToken - 1 : voorToken]
+    const lengte = noemerLengte(s.slice(i + 1))
+    const na = s[i + 1 + lengte]
+    if (
+      teller === undefined ||
+      (voor !== undefined && !VOOR_TELLER.test(voor)) ||
+      lengte === 0 ||
+      (na !== undefined && !NA_NOEMER.test(na))
+    ) {
+      uit += s[i]
+      i++
+      continue
+    }
+    const noemer = s.slice(i + 1, i + 1 + lengte)
+    uit = uit.slice(0, uit.length - teller.length) + `\\dfrac{${teller}}{${noemer}}`
+    i += 1 + lengte
+  }
+  return uit
 }
 
 /**
@@ -89,7 +182,9 @@ function replaceFunctionCall(
   name: string,
   replacement: (inner: string) => string,
 ): string {
-  const re = new RegExp(`\\b${name}\\(`)
+  // Een cijfer ervoor hoort erbij: `2sqrt(x)` is 2·√x. Een letter ervoor
+  // niet — dan is het een langer woord en geen aanroep.
+  const re = new RegExp(`(?<![A-Za-z])${name}\\(`)
 
   let out = ''
   let i = 0
