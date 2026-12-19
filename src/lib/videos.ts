@@ -53,7 +53,7 @@ const VIDEOS: UitlegVideo[] = [
     slug: 'somregel-of-productregel',
     title: 'Somregel of productregel afgeleide: uitleg + gratis oefenen',
     description:
-      'Twijfel je tussen de somregel en de productregel? Bekijk de uitleg in de video en oefen daarna gratis verder met afgeleiden.',
+      'Twijfel je tussen de somregel en de afgeleide productregel? Bekijk de uitleg in de video en oefen daarna gratis verder met afgeleiden.',
     uitleg: {
       leer: 'Je leert aan het teken tussen de delen zien welke regel je pakt. Een plus of een min is de somregel: elke term apart, en daarna weer optellen of aftrekken. Een keerteken is de productregel. Zit er in een factor zelf een som, dan gebruik je de somregel daar nog een keer.',
       regel: [
@@ -144,7 +144,7 @@ const VIDEOS: UitlegVideo[] = [
     slug: 'quotientregel-bij-een-breuk',
     title: 'Afgeleide van een breuk (quotiëntregel): uitleg + gratis oefenen',
     description:
-      'Hoe vind je de afgeleide van een breuk? Bekijk de quotiëntregel in een kort voorbeeld uitgelegd, en oefen daarna gratis verder.',
+      'Hoe vind je de afgeleide van een breuk (afgeleide breuk)? Bekijk de quotiëntregel in een kort voorbeeld uitgelegd en oefen daarna gratis verder.',
     uitleg: {
       leer: 'Je leert een eenvoudige breuk differentiëren. De teller noem je g en de noemer h. Er is maar één regel nodig. De noemer van het antwoord laat je staan als een kwadraat.',
       regel: [

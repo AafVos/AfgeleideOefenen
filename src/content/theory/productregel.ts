@@ -26,6 +26,16 @@ export const PRODUCTREGEL_OMSCHRIJVING =
  */
 export const PRODUCTREGEL_ANTWOORD_EERST = 'Bij de productregel geldt f′ = g′·h + g·h′.'
 
+/**
+ * Zichtbare regel "Ook gezocht als" onder de H1 (AFG-1151), zelfde patroon
+ * als `ookGezochtAls` in `src/content/voorbeelden.ts`: andere manieren
+ * waarop leerlingen naar deze regel zoeken.
+ */
+export const PRODUCTREGEL_OOK_GEZOCHT_ALS = [
+  'product van twee functies',
+  'afgeleide van twee functies vermenigvuldigd',
+] as const
+
 export type ProductregelVraag = {
   vraag: string
   antwoord: string
