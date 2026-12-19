@@ -85,19 +85,18 @@ export function repairLatexBackslashes(raw: string): string {
   return result
 }
 
+/** De tekst van Gemini, of de reden waarom er geen tekst is. */
+type GeminiTekst = { ok: true; text: string } | { ok: false; error: string }
+
 /**
- * Roep Gemini aan en forceer een JSON-response.
- * T is de verwachte shape van de JSON.
+ * Eén aanroep van `generateContent`, met de foutgevallen die we allemaal
+ * hetzelfde willen behandelen: geen sleutel, netwerkfout, een HTTP-fout, een
+ * geblokkeerde prompt en een leeg antwoord.
  */
-export async function generateJson<T>(
-  prompt: string,
-  options: {
-    model?: string
-    temperature?: number
-    signal?: AbortSignal
-    schema?: GeminiSchema
-  } = {},
-): Promise<GeminiJsonResponse<T>> {
+async function roepGeminiAan(
+  body: Record<string, unknown>,
+  options: { model?: string; signal?: AbortSignal },
+): Promise<GeminiTekst> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
     return { ok: false, error: 'GEMINI_API_KEY is niet geconfigureerd.' }
@@ -112,19 +111,7 @@ export async function generateJson<T>(
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       signal: options.signal,
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          temperature: options.temperature ?? 0.4,
-          responseMimeType: 'application/json',
-          ...(options.schema ? { responseSchema: options.schema } : {}),
-        },
-      }),
+      body: JSON.stringify(body),
     })
   } catch (err) {
     return {
@@ -161,14 +148,137 @@ export async function generateJson<T>(
   if (!text) {
     return { ok: false, error: 'Lege response van Gemini.' }
   }
+  return { ok: true, text }
+}
+
+/**
+ * Roep Gemini aan en forceer een JSON-response.
+ * T is de verwachte shape van de JSON.
+ */
+export async function generateJson<T>(
+  prompt: string,
+  options: {
+    model?: string
+    temperature?: number
+    signal?: AbortSignal
+    schema?: GeminiSchema
+  } = {},
+): Promise<GeminiJsonResponse<T>> {
+  const antwoord = await roepGeminiAan(
+    {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: options.temperature ?? 0.4,
+        responseMimeType: 'application/json',
+        ...(options.schema ? { responseSchema: options.schema } : {}),
+      },
+    },
+    options,
+  )
+  if (!antwoord.ok) return antwoord
 
   // Herstel losse LaTeX-backslashes vóór het parsen. Idempotent, dus een al
   // nette JSON (met `\\sin` enzovoort) blijft exact gelijk.
-  const repaired = repairLatexBackslashes(text)
+  const repaired = repairLatexBackslashes(antwoord.text)
   try {
     const data = JSON.parse(repaired) as T
-    return { ok: true, data, raw: text }
+    return { ok: true, data, raw: antwoord.text }
   } catch {
-    return { ok: false, error: 'Gemini gaf geen geldige JSON terug.', raw: text }
+    return {
+      ok: false,
+      error: 'Gemini gaf geen geldige JSON terug.',
+      raw: antwoord.text,
+    }
   }
+}
+
+// =====================================================================
+// Een lopend gesprek (AFG-1175)
+// =====================================================================
+
+/** Wie de beurt schreef. `bot` is wat de leerling eerder van ons terugkreeg. */
+export type GespreksRol = 'leerling' | 'bot'
+
+export type GespreksBeurt = {
+  rol: GespreksRol
+  tekst: string
+}
+
+export type GeminiGesprekResponse =
+  | { ok: true; tekst: string }
+  | { ok: false; error: string }
+
+/**
+ * Hoeveel beurten er hoogstens meegaan naar Gemini.
+ *
+ * Bij elke beurt moet de hele geschiedenis opnieuw mee, dus zonder afkappen
+ * groeien de kosten kwadratisch: honderd berichten in één gesprek kosten zo
+ * ongeveer €0,45 op één dag, afgekapt op acht ongeveer €0,13 (AFG-1160).
+ * Een leerling merkt er niets van — acht beurten is ruim een hele hintladder.
+ */
+export const MAX_BEURTEN_MEE = 8
+
+/**
+ * De laatste `max` beurten, altijd beginnend bij de leerling.
+ *
+ * Gemini verwacht `user` en `model` om en om, te beginnen met `user`. Knip je
+ * zomaar af, dan kan er een beurt van de bot vooraan komen te staan.
+ */
+export function laatsteBeurten(
+  beurten: GespreksBeurt[],
+  max: number = MAX_BEURTEN_MEE,
+): GespreksBeurt[] {
+  const staart = beurten.slice(Math.max(0, beurten.length - max))
+  const eerste = staart.findIndex((b) => b.rol === 'leerling')
+  return eerste === -1 ? [] : staart.slice(eerste)
+}
+
+/**
+ * Een beurt in een lopend gesprek.
+ *
+ * Twee verschillen met `generateJson`, en allebei met opzet:
+ *
+ * 1. **`systemInstruction` is een apart veld**, geen eerste `user`-beurt. Wat
+ *    de bot wel en niet mag, staat zo buiten de tekst van de leerling en is
+ *    dus niet met een slimme vraag te overschrijven.
+ * 2. **De beurten gaan om en om mee** (`user` / `model`), afgekapt op de
+ *    laatste `MAX_BEURTEN_MEE`.
+ *
+ * Gewone tekst, geen JSON: wat hier uitkomt gaat eerst nog langs de controles
+ * in `gesprek-controle.ts` voordat een leerling het te zien krijgt.
+ */
+export async function generateChat(
+  input: { systemInstruction: string; beurten: GespreksBeurt[] },
+  options: {
+    model?: string
+    temperature?: number
+    signal?: AbortSignal
+    maxBeurten?: number
+    maxTokens?: number
+  } = {},
+): Promise<GeminiGesprekResponse> {
+  const beurten = laatsteBeurten(input.beurten, options.maxBeurten)
+  if (beurten.length === 0 || beurten[beurten.length - 1].rol !== 'leerling') {
+    return { ok: false, error: 'Een gesprek eindigt met een beurt van de leerling.' }
+  }
+
+  const antwoord = await roepGeminiAan(
+    {
+      systemInstruction: { parts: [{ text: input.systemInstruction }] },
+      contents: beurten.map((b) => ({
+        role: b.rol === 'leerling' ? 'user' : 'model',
+        parts: [{ text: b.tekst }],
+      })),
+      generationConfig: {
+        temperature: options.temperature ?? 0.3,
+        maxOutputTokens: options.maxTokens ?? 500,
+      },
+    },
+    options,
+  )
+  if (!antwoord.ok) return antwoord
+
+  const tekst = antwoord.text.trim()
+  if (!tekst) return { ok: false, error: 'Lege response van Gemini.' }
+  return { ok: true, tekst }
 }
