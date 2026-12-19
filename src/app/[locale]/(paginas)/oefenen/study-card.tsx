@@ -658,6 +658,7 @@ function FoutUitleg({ text }: { text: string | null }) {
   return (
     <div
       role="status"
+      aria-label={t('whatWentWrong')}
       className="rounded-xl border border-accent-2/40 bg-accent-2-light px-4 py-3"
     >
       <p className="text-sm font-semibold text-accent-2">{t('whatWentWrong')}</p>
