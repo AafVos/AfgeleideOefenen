@@ -222,7 +222,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "twee-tot-de-x",
-    laatstGewijzigd: "2026-10-23",
+    laatstGewijzigd: "2026-12-19",
     kop: "De afgeleide van 2 tot de macht x",
     omschrijving:
       "Oefen gratis de afgeleide van 2 tot de macht x: drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -246,6 +246,9 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
       "e-tot-de-min-x",
       "e-tot-de-x-kwadraat",
     ],
+    faqUitgebreid: true,
+    ookGezochtAls: ["afgeleide 2^x", "afgeleide van 2 tot de macht x"],
+    watIsZichtbaar: true,
     f: (x) => 2 ** x,
     df: (x) => 2 ** x * Math.log(2),
     punten: [-1, 0, 2],
@@ -379,7 +382,7 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
   },
   {
     slug: "wortel-x-kwadraat-plus-1",
-    laatstGewijzigd: "2026-12-07",
+    laatstGewijzigd: "2026-12-19",
     kop: "De afgeleide van de wortel van x kwadraat plus 1",
     omschrijving:
       "Oefen gratis de afgeleide van de wortel van x kwadraat plus 1 (√(x²+1)): drie sommen zonder account, met stappenplan en een veelgemaakte fout.",
@@ -403,6 +406,12 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
       "x-kwadraat-plus-1-tot-de-vierde",
       "een-gedeeld-door-wortel-x",
     ],
+    faqUitgebreid: true,
+    ookGezochtAls: [
+      "afgeleide wortel x kwadraat plus 1",
+      "afgeleide √(x²+1)",
+    ],
+    watIsZichtbaar: true,
     f: (x) => Math.sqrt(x * x + 1),
     df: (x) => x / Math.sqrt(x * x + 1),
     punten: [-2, 0, 3],
