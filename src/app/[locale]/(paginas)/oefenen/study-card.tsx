@@ -27,6 +27,7 @@ import type { UitlegVideo } from '@/lib/videos'
 import { MathKeyboard } from '@/components/math-keyboard'
 
 import { FlagQuestionButton } from './flag-question'
+import { HelpChat } from './help-chat'
 
 function metVoorvoegsel(prefix: string, rest: string): string {
   return prefix ? `${prefix} ${rest}` : rest
@@ -519,6 +520,8 @@ export function StudyCard({
       {state.phase === 'wrong' && (
         <div ref={feedbackRef}>
           <WrongFeedback
+            questionId={question.id}
+            userAnswer={state.userAnswer}
             steps={steps}
             explanation={state.errorExplanation}
             melding={state.melding}
@@ -670,6 +673,8 @@ function FoutUitleg({ text }: { text: string | null }) {
 }
 
 function WrongFeedback({
+  questionId,
+  userAnswer,
   steps,
   explanation,
   melding,
@@ -679,6 +684,8 @@ function WrongFeedback({
   onRetry,
   pending,
 }: {
+  questionId: string
+  userAnswer: string
   steps: Step[]
   explanation: string | null
   melding: string | null
@@ -693,6 +700,7 @@ function WrongFeedback({
     <>
       <FoutUitleg text={explanation} />
       <NakijkMelding text={melding} />
+      <HelpChat questionId={questionId} wrongAnswer={userAnswer} />
     </>
   )
 
