@@ -202,6 +202,8 @@ describe('antwoordpagina-s', () => {
       'cos-x',
       'wortel-x',
       'e-tot-de-2x',
+      'twee-tot-de-x',
+      'wortel-x-kwadraat-plus-1',
     ]
     for (const slug of metOokGezochtAls) {
       const voorbeeld = getVoorbeeld(slug)!
@@ -242,6 +244,8 @@ describe('antwoordpagina-s', () => {
       'cos-x',
       'wortel-x',
       'e-tot-de-2x',
+      'twee-tot-de-x',
+      'wortel-x-kwadraat-plus-1',
     ]
     // AFG-781/AFG-1112: op deze pagina's mag de meta de standaardregel tonen
     // (0% CTR bleef aanhouden); de rest blijft voorlopig belofte-eerst (AFG-586).
@@ -304,6 +308,8 @@ describe('antwoordpagina-s', () => {
       'e-tot-de-2x',
       'cos-x',
       'e-tot-de-x',
+      'twee-tot-de-x',
+      'wortel-x-kwadraat-plus-1',
     ]
     for (const slug of metWatIs) {
       const voorbeeld = getVoorbeeld(slug)!
