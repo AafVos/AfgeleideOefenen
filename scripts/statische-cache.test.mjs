@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as startpaginaSnel from '../src/lib/startpagina-snel'
 import { STARTPAGINA_SNEL_FUNCTIES } from '../src/lib/startpagina-snel-functies'
 import { TERUGKNOP_CACHE } from '../src/lib/terugknop-cache'
-import { ingang } from './statische-cache.mjs'
+import { ingang, lettertypeFout } from './statische-cache.mjs'
 
 // AFG-1000: de kleine ingang (STARTPAGINA_SNEL) importeert met een
 // stringtemplate uit startpagina-snel.ts. Dat valt buiten tsconfig (het is
@@ -64,4 +64,34 @@ describe('de cache-control van de kleine ingang', () => {
       expect(kopVoor(merker)).toBe('private, no-store')
     },
   )
+})
+
+// AFG-1167: de webpack-reparatie die het lettertypepad goedzette (AFG-499)
+// is weg, want de bouw draait nu op Turbopack. Deze controle in de bouw
+// vervangt dat vangnet.
+describe('het pad naar de KaTeX-lettertypen in de gebouwde CSS', () => {
+  const goed =
+    '@font-face{font-family:KaTeX_Main;src:url(/_next/static/media/KaTeX_Main-Regular.abc.woff2) format("woff2")}'
+
+  it('keurt het pad goed dat Turbopack maakt', () => {
+    expect(lettertypeFout([goed])).toBeNull()
+  })
+
+  it('ziet het pad van AFG-499 als fout', () => {
+    const fout = lettertypeFout([
+      goed.replace('/_next/static/media/', '/static/media/'),
+    ])
+    expect(fout).toContain('AFG-499')
+    expect(fout).toContain('/static/media/KaTeX_Main-Regular.abc.woff2')
+  })
+
+  it('ziet één fout pad tussen goede paden ook', () => {
+    expect(
+      lettertypeFout([goed, 'a{src:url("/static/media/KaTeX_Size1-Regular.def.woff")}']),
+    ).toContain('AFG-499')
+  })
+
+  it('klaagt als er helemaal geen KaTeX-lettertypen meer in de CSS staan', () => {
+    expect(lettertypeFout(['body{color:red}'])).toContain('Geen KaTeX-lettertypen')
+  })
 })

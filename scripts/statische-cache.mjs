@@ -185,6 +185,61 @@ export default {
 };
 `
 
+// AFG-1167: de bouw draait op Turbopack en niet meer op webpack. Onder
+// webpack zette `inlineCss` het pad naar de bestanden waar CSS naar verwijst
+// op `/`, waardoor de KaTeX-lettertypen op `/static/media/…` kwamen te staan
+// in plaats van op `/_next/static/media/…`: op elke pagina met een formule
+// gaven ze een 404 en viel de browser terug op een systeemlettertype
+// (AFG-499). Daar stond een eigen webpack-reparatie voor in next.config.ts,
+// die de bouw liet stoppen als ze niets meer te doen had. Turbopack doet het
+// vanzelf goed; deze controle vervangt dat vangnet.
+export function lettertypeFout(cssTeksten) {
+  const paden = []
+  for (const tekst of cssTeksten) {
+    for (const treffer of tekst.matchAll(/url\(\s*['"]?([^)'"]*KaTeX_[^)'"]*)['"]?\s*\)/g)) {
+      paden.push(treffer[1])
+    }
+  }
+
+  if (paden.length === 0) {
+    return (
+      'Geen KaTeX-lettertypen in de CSS van de bouw. Deze controle kijkt dan ' +
+      'naar niets meer; zoek uit waar de lettertypen gebleven zijn (AFG-499).'
+    )
+  }
+
+  const fout = [...new Set(paden.filter((pad) => !pad.startsWith('/_next/static/media/')))]
+  if (fout.length > 0) {
+    return (
+      'AFG-499 is terug: de CSS wijst de KaTeX-lettertypen aan op ' +
+      `${fout.slice(0, 3).join(', ')} in plaats van op /_next/static/media/. ` +
+      'Op elke pagina met een formule geeft dat een 404.'
+    )
+  }
+
+  return null
+}
+
+function verzamelCss(map, uitkomst) {
+  if (!fs.existsSync(map)) return
+  for (const item of fs.readdirSync(map, { withFileTypes: true })) {
+    const pad = path.join(map, item.name)
+    if (item.isDirectory()) verzamelCss(pad, uitkomst)
+    else if (item.name.endsWith('.css')) uitkomst.push(pad)
+  }
+}
+
+function controleerLettertypePaden() {
+  const cssBestanden = []
+  verzamelCss(bestanden, cssBestanden)
+  if (cssBestanden.length === 0) {
+    throw new Error('Geen CSS in de bouw. Eerst de bouw voor Workers draaien.')
+  }
+
+  const fout = lettertypeFout(cssBestanden.map((pad) => fs.readFileSync(pad, 'utf8')))
+  if (fout) throw new Error(fout)
+}
+
 function verzamel(map, uitkomst, naam) {
   if (!fs.existsSync(map)) return
   for (const item of fs.readdirSync(map, { withFileTypes: true })) {
@@ -556,6 +611,10 @@ function maakKleineIngang() {
 }
 
 async function hoofd() {
+  // Vóór de afslag hieronder: ook een voorbeeldbouw zonder bouwvariabelen
+  // maakt CSS, dus deze controle hoort altijd te draaien.
+  controleerLettertypePaden()
+
   // AFG-373: Cloudflare Workers Builds zet de Supabase-bouwvariabelen niet op
   // een pull-requesttak. Pagina's als /nl/inloggen maken dan geen Supabase-
   // client aan en geven 500, waardoor schrijfStatischeMap hieronder de hele
