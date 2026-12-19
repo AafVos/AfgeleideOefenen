@@ -38,6 +38,9 @@ export type Database = {
           herinnering_laatst_op: string | null
           herinnering_aantal: number
           herinnering_sleutel: string
+          /** De dagrem op het gesprek. Ook van de server. Migratie 0101. */
+          gesprek_dag: string | null
+          gesprek_aantal: number
           created_at: string
         }
         Insert: {
@@ -53,6 +56,8 @@ export type Database = {
           herinnering_laatst_op?: string | null
           herinnering_aantal?: number
           herinnering_sleutel?: string
+          gesprek_dag?: string | null
+          gesprek_aantal?: number
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['profiles']['Insert']>
@@ -531,6 +536,14 @@ export type Database = {
       ai_controle_fout_melden: {
         Args: { p_site: SiteVariant; p_fase: string; p_melding: string }
         Returns: null
+      }
+      /**
+       * Telt één chatbericht mee en zegt of het nog mag (migratie 0101).
+       * Alleen de service-rol mag hem aanroepen; zie `gesprek-rem.ts`.
+       */
+      gesprek_bericht_tellen: {
+        Args: { p_gebruiker: string; p_grens: number }
+        Returns: { mag: boolean; aantal: number }
       }
     }
     Enums: Record<string, never>

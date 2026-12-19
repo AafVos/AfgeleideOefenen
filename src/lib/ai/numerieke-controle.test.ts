@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { controleerNumeriekeEquivalentie } from './numerieke-controle'
+import {
+  controleerBeweerdeAfgeleide,
+  controleerNumeriekeEquivalentie,
+} from './numerieke-controle'
 
 // =====================================================================
 // AFG-1029: Gemini rekende drie aantoonbaar foute antwoorden toch goed.
@@ -135,5 +138,50 @@ describe('controleerNumeriekeEquivalentie — \\log (AFG-1044)', () => {
 
   it('geeft "onbekend" voor \\log van een negatief getal, in plaats van af te keuren', () => {
     expect(controleerNumeriekeEquivalentie('\\log(-x)', '\\log(-x)')).toBe('onbekend')
+  })
+})
+
+// =====================================================================
+// Een beweerde afgeleide narekenen (AFG-1175)
+// =====================================================================
+describe('controleerBeweerdeAfgeleide', () => {
+  it('rekent een goede afgeleide na als gelijk', () => {
+    expect(controleerBeweerdeAfgeleide('x^3', '3x^2')).toBe('gelijk')
+    expect(controleerBeweerdeAfgeleide('(4x+3)/(x-1)', '-7/((x-1)^2)')).toBe('gelijk')
+    expect(controleerBeweerdeAfgeleide('4^x', '4^x*ln(4)')).toBe('gelijk')
+  })
+
+  it('herkent LaTeX-notatie, zoals de bot hem opschrijft', () => {
+    expect(controleerBeweerdeAfgeleide('ln(x)/ln(5)', '\\dfrac{1}{x \\ln(5)}')).toBe('gelijk')
+    expect(
+      controleerBeweerdeAfgeleide(
+        '(x^3-2x)*(4x+1)',
+        '(3x^{2} - 2)(4x + 1) + (x^{3} - 2x) \\cdot 4',
+      ),
+    ).toBe('gelijk')
+  })
+
+  it('wijst een afgeleide af die er plausibel uitziet maar niet klopt', () => {
+    // Kettingregel vergeten.
+    expect(controleerBeweerdeAfgeleide('(2x+1)^3', '3(2x+1)^2')).toBe('ongelijk')
+    // De noemer ook afgeleid, in plaats van in het kwadraat.
+    expect(controleerBeweerdeAfgeleide('(4x+3)/(x-1)', '4/1')).toBe('ongelijk')
+    // Plus in plaats van min bij de quotiëntregel.
+    expect(controleerBeweerdeAfgeleide('(4x+3)/(x-1)', '1/((x-1)^2)')).toBe('ongelijk')
+  })
+
+  it('wijst een andere variabele af', () => {
+    expect(controleerBeweerdeAfgeleide('x^3', '3t^2')).toBe('ongelijk')
+  })
+
+  it('volgt de variabele van de som, ook als dat geen x is', () => {
+    expect(controleerBeweerdeAfgeleide('t^3', '3t^2')).toBe('gelijk')
+  })
+
+  it('zegt onbekend als er niets na te rekenen valt', () => {
+    expect(controleerBeweerdeAfgeleide('dit is geen som', '3x^2')).toBe('onbekend')
+    expect(controleerBeweerdeAfgeleide('x^3', '))(')).toBe('onbekend')
+    // Zonder variabele is er geen steekproef te trekken.
+    expect(controleerBeweerdeAfgeleide('7', '0')).toBe('onbekend')
   })
 })

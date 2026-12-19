@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DEFAULT_MODEL, generateJson, repairLatexBackslashes } from './gemini'
+import {
+  DEFAULT_MODEL,
+  generateChat,
+  generateJson,
+  laatsteBeurten,
+  repairLatexBackslashes,
+} from './gemini'
 
 /** Minimale geldige Gemini-response, met `text` overschrijfbaar per test. */
 function geminiResponse(text: string) {
@@ -168,5 +174,134 @@ describe('generateJson', () => {
       data: { correct: true },
       raw: '{"correct": true}',
     })
+  })
+})
+
+// =====================================================================
+// Een lopend gesprek (AFG-1175)
+// =====================================================================
+describe('laatsteBeurten', () => {
+  const b = (rol: 'leerling' | 'bot', tekst: string) => ({ rol, tekst })
+
+  it('laat een kort gesprek ongemoeid', () => {
+    const beurten = [b('leerling', 'een'), b('bot', 'twee'), b('leerling', 'drie')]
+    expect(laatsteBeurten(beurten)).toEqual(beurten)
+  })
+
+  it('kapt af op de laatste beurten', () => {
+    const beurten = Array.from({ length: 20 }, (_, i) =>
+      b(i % 2 === 0 ? 'leerling' : 'bot', String(i)),
+    )
+    expect(laatsteBeurten(beurten, 4)).toHaveLength(4)
+    expect(laatsteBeurten(beurten, 4)[3].tekst).toBe('19')
+  })
+
+  // Gemini verwacht user en model om en om, te beginnen met user. Knip je
+  // zomaar af, dan kan er een beurt van de bot vooraan komen te staan.
+  it('begint altijd bij de leerling, ook na afkappen', () => {
+    const beurten = [
+      b('leerling', 'een'),
+      b('bot', 'twee'),
+      b('leerling', 'drie'),
+      b('bot', 'vier'),
+      b('leerling', 'vijf'),
+    ]
+    const afgekapt = laatsteBeurten(beurten, 4)
+    expect(afgekapt[0].rol).toBe('leerling')
+    expect(afgekapt.map((x) => x.tekst)).toEqual(['drie', 'vier', 'vijf'])
+  })
+
+  it('geeft niets terug als er geen beurt van de leerling bij zit', () => {
+    expect(laatsteBeurten([b('bot', 'alleen ik')])).toEqual([])
+  })
+})
+
+describe('generateChat', () => {
+  const oudeKey = process.env.GEMINI_API_KEY
+
+  beforeEach(() => {
+    process.env.GEMINI_API_KEY = 'test-key'
+    vi.stubGlobal('fetch', vi.fn())
+  })
+
+  afterEach(() => {
+    process.env.GEMINI_API_KEY = oudeKey
+    vi.unstubAllGlobals()
+  })
+
+  function verstuurdeBody() {
+    return JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))
+  }
+
+  it('zet de instructie in systemInstruction, niet in een beurt van de leerling', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse(geminiResponse('Wat staat er onder de streep?')))
+    await generateChat({
+      systemInstruction: 'Je bent een wiskundedocent.',
+      beurten: [{ rol: 'leerling', tekst: 'ik snap het niet' }],
+    })
+
+    const body = verstuurdeBody()
+    expect(body.systemInstruction.parts[0].text).toBe('Je bent een wiskundedocent.')
+    expect(JSON.stringify(body.contents)).not.toContain('wiskundedocent')
+  })
+
+  it('stuurt de beurten als user en model om en om mee', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse(geminiResponse('ok')))
+    await generateChat({
+      systemInstruction: 'instructie',
+      beurten: [
+        { rol: 'leerling', tekst: 'een' },
+        { rol: 'bot', tekst: 'twee' },
+        { rol: 'leerling', tekst: 'drie' },
+      ],
+    })
+
+    expect(verstuurdeBody().contents).toEqual([
+      { role: 'user', parts: [{ text: 'een' }] },
+      { role: 'model', parts: [{ text: 'twee' }] },
+      { role: 'user', parts: [{ text: 'drie' }] },
+    ])
+  })
+
+  it('vraagt geen JSON aan: een gesprek is gewone tekst', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse(geminiResponse('ok')))
+    await generateChat({
+      systemInstruction: 'instructie',
+      beurten: [{ rol: 'leerling', tekst: 'een' }],
+    })
+    expect(verstuurdeBody().generationConfig.responseMimeType).toBeUndefined()
+  })
+
+  it('belt niet als het gesprek niet eindigt met een vraag van de leerling', async () => {
+    const result = await generateChat({
+      systemInstruction: 'instructie',
+      beurten: [
+        { rol: 'leerling', tekst: 'een' },
+        { rol: 'bot', tekst: 'twee' },
+      ],
+    })
+    expect(result.ok).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('geeft de tekst terug, zonder witruimte eromheen', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse(geminiResponse('  Wat staat er boven de streep?\n')),
+    )
+    const result = await generateChat({
+      systemInstruction: 'instructie',
+      beurten: [{ rol: 'leerling', tekst: 'een' }],
+    })
+    expect(result).toEqual({ ok: true, tekst: 'Wat staat er boven de streep?' })
+  })
+
+  it('geeft een foutmelding door in plaats van hem op te eten', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ message: 'quota op' }, 429))
+    const result = await generateChat({
+      systemInstruction: 'instructie',
+      beurten: [{ rol: 'leerling', tekst: 'een' }],
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error).toContain('Gemini 429')
   })
 })

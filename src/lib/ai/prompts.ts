@@ -6,6 +6,20 @@ import { SITE_CONFIG } from '@/config/site'
 import { isVerhaaltje } from '@/lib/practice/answer-prefix'
 
 /**
+ * De notatieregels die voor élke tekst gelden die de AI voor deze site maakt:
+ * de nakijkcontrole én het gesprek met een leerling (AFG-1175).
+ *
+ * Eén constante, geen tweede kopie: schrijf je ze per prompt over, dan lopen
+ * ze vroeg of laat uiteen en gebruikt de ene $u$ waar de andere $h$ zegt.
+ * Zie regelboek 8 voor de letterregel zelf.
+ */
+export const NOTATIEREGELS = `De site gebruikt de notatie van Getal & Ruimte.
+Noem functies ALTIJD $f$, $g$ of $h$: de hele functie is $f$, de buitenste functie is $g$ en de binnenste is $h$. Schrijf de kettingregel als $f(x) = g(h(x))$.
+Gebruik nooit $u$ of $v$ als functienaam.
+Antwoord ALTIJD in het Nederlands.
+Zet wiskunde tussen $...$ (inline LaTeX), nooit kale tekst-notatie zoals x^2 buiten dollartekens.`
+
+/**
  * Kale som: "Bepaal de afgeleide van f(x) = …".
  * Verhaaltje: de tekst zelf, inclusief de vraagzin. Anders keurt de
  * controle een afgeleide goed terwijl er een tijdstip of hoogte gevraagd wordt.
@@ -24,11 +38,9 @@ export function buildCheckAnswerPromptNew(input: {
   stepsAlreadyExist: boolean
 }): string {
   return `Je bent een wiskundedocent voor VWO-leerlingen die leren ${SITE_CONFIG.subjectVerbNl}.
-De site gebruikt de notatie van Getal & Ruimte.
-Noem functies ALTIJD $f$, $g$ of $h$: de hele functie is $f$, de buitenste functie is $g$ en de binnenste is $h$. Schrijf de kettingregel als $f(x) = g(h(x))$.
-Gebruik nooit $u$ of $v$ als functienaam.
-Antwoord ALTIJD in het Nederlands en ALLEEN met geldige JSON (geen Markdown, geen uitleg erbuiten).
-Zet wiskunde tussen $...$ en escape elke backslash in de JSON (schrijf \\\\sin, \\\\frac enzovoort, nooit \\sin).
+${NOTATIEREGELS}
+Antwoord ALLEEN met geldige JSON (geen Markdown, geen uitleg erbuiten).
+Escape elke backslash in de JSON (schrijf \\\\sin, \\\\frac enzovoort, nooit \\sin).
 
 Context:
 - Topic: ${input.topicTitle}

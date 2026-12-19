@@ -27,6 +27,30 @@ export function aiCheckIsStubbed(): boolean {
 }
 
 /**
+ * Staat de neppe modus aan voor het gesprek bij een fout antwoord?
+ *
+ * Expres dezelfde schakelaar als hierboven: de e2e-tests zetten
+ * `AI_CHECK_MODE=stub` al, en met een tweede variabele zou er altijd wel
+ * ergens één van de twee vergeten worden.
+ */
+export function gesprekIsStubbed(): boolean {
+  return aiCheckIsStubbed()
+}
+
+/**
+ * De vaste uitkomst van het neppe gesprek: de tekst van de trede waar de
+ * leerling aan toe is, zonder omweg langs Gemini.
+ *
+ * Dat is geen armoedige vervanging — die tekst is juist wat er hoe dan ook
+ * gezegd moet worden (AFG-1163). Het enige wat het echte model eraan toevoegt
+ * is de juiste variant kiezen en hem in eigen woorden zeggen. Een test heeft
+ * daar niets aan, en wél aan een uitkomst die elke keer hetzelfde is.
+ */
+export function stubGesprekAntwoord(tredeTekst: string): string {
+  return tredeTekst.trim()
+}
+
+/**
  * Normalisatie bovenop `normalizeAnswer`, met één extra regel: een breuk met
  * een macht in de noemer is hetzelfde als een negatieve macht.
  *

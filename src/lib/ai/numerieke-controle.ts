@@ -559,3 +559,80 @@ export function controleerNumeriekeEquivalentie(student: string, correct: string
 
   return geslaagd >= MIN_PUNTEN ? 'gelijk' : 'onbekend'
 }
+
+// =====================================================================
+// Een beweerde afgeleide narekenen (AFG-1175)
+// =====================================================================
+
+/**
+ * De stapgrootte van het symmetrische differentiequotiënt.
+ *
+ * Twee foutenbronnen die tegen elkaar in werken: de benadering zelf zit er
+ * ongeveer $f'''(x)h^2/6$ naast (kleiner wordt beter), en het aftrekken van
+ * twee bijna gelijke getallen verliest ongeveer $|f| \cdot \varepsilon / h$
+ * aan precisie (kleiner wordt slechter). Rond $10^{-5}$ zijn beide ongeveer
+ * $10^{-10}$ — ruim binnen de marge hieronder.
+ */
+const AFGELEIDE_STAP = 1e-5
+
+/**
+ * De marge is bewust ruimer dan bij `controleerNumeriekeEquivalentie`: een
+ * benadering is nu eenmaal geen exacte uitkomst. Een échte rekenfout scheelt
+ * een factor of een hele term en zit daar mijlenver buiten.
+ */
+const AFGELEIDE_TOLERANTIE = 1e-5
+
+/**
+ * Rekent na of `beweerdeAfgeleide` echt de afgeleide van `functie` is, door
+ * op steekproefpunten te vergelijken met $\dfrac{f(x+h) - f(x-h)}{2h}$.
+ *
+ * Bedoeld voor wat de chatbot bewéért (AFG-1175): een model schrijft met
+ * hetzelfde gemak een afgeleide op die er plausibel uitziet en toch niet
+ * klopt. Zo'n bewering gaat nooit naar een leerling zonder dat dit `'gelijk'`
+ * teruggaf.
+ *
+ * Net als hierboven: dit is geen computeralgebra. `'onbekend'` betekent "niet
+ * na te rekenen" (niet te parsen, geen of meer dan één variabele, te weinig
+ * punten binnen het domein) — en dat is hier, anders dan bij het nakijken,
+ * net zo goed een reden om de tekst níét te tonen. Zie `gesprek-controle.ts`.
+ */
+export function controleerBeweerdeAfgeleide(
+  functie: string,
+  beweerdeAfgeleide: string,
+): UitkomstVergelijking {
+  const functieBoom = parseExpressie(functie)
+  const afgeleideBoom = parseExpressie(beweerdeAfgeleide)
+  if (!functieBoom || !afgeleideBoom) return 'onbekend'
+
+  const varsFunctie = vrijeVariabelen(functieBoom)
+  if (varsFunctie.size !== 1) return 'onbekend'
+  const variabele = [...varsFunctie][0]
+
+  // Een afgeleide mag een constante zijn (f(x) = 3x geeft 3), maar nooit een
+  // ándere variabele bevatten dan de functie zelf.
+  for (const naam of vrijeVariabelen(afgeleideBoom)) {
+    if (naam !== variabele) return 'ongelijk'
+  }
+
+  let geslaagd = 0
+  for (const punt of STEEKPROEF) {
+    let benadering: number
+    let beweerd: number
+    try {
+      const vooruit = evalueer(functieBoom, { [variabele]: punt + AFGELEIDE_STAP })
+      const achteruit = evalueer(functieBoom, { [variabele]: punt - AFGELEIDE_STAP })
+      benadering = (vooruit - achteruit) / (2 * AFGELEIDE_STAP)
+      beweerd = evalueer(afgeleideBoom, { [variabele]: punt })
+    } catch {
+      continue
+    }
+    if (!Number.isFinite(benadering) || !Number.isFinite(beweerd)) continue
+
+    geslaagd++
+    const marge =
+      AFGELEIDE_TOLERANTIE * Math.max(1, Math.abs(benadering), Math.abs(beweerd))
+    if (Math.abs(benadering - beweerd) > marge) return 'ongelijk'
+  }
+
+  return geslaagd >= MIN_PUNTEN ? 'gelijk' : 'onbekend'
+}
