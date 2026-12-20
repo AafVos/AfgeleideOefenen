@@ -71,7 +71,13 @@ export async function gesprekBeurtAction(
     .eq('id', vraag.cluster_id)
     .maybeSingle()
 
-  if (!gesprekMagBijSoort(cluster?.slug)) return { kind: 'uit' }
+  const { data: profiel } = await db
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (!gesprekMagBijSoort(cluster?.slug, profiel?.role)) return { kind: 'uit' }
   const onderwerp = onderwerpVoorSoort(cluster?.slug)
   if (!onderwerp) return { kind: 'uit' }
 
