@@ -15,8 +15,13 @@
 
 import { onderwerpVoorSoort } from '@/lib/ai/gesprek-onderwerpen'
 import { REM_BERICHT, telGesprekBericht } from '@/lib/ai/gesprek-rem'
-import { gesprekMagBijSoort } from '@/lib/ai/gesprek-schakelaar'
+import {
+  gesprekMagBijSoort,
+  gesprekMagVoorAccount,
+  gesprekStand,
+} from '@/lib/ai/gesprek-schakelaar'
 import { volgendeBeurt, type GespreksBeurt } from '@/lib/ai/gesprek'
+import { isBeheerder } from '@/lib/supabase/admin'
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
 
 const ER_GING_IETS_MIS =
@@ -58,6 +63,12 @@ export async function gesprekBeurtAction(
   } = await db.auth.getUser()
   if (!user) return { kind: 'uit' }
 
+  // Staat de schakelaar op 'beheerder', dan ziet alleen een admin-account het
+  // gesprek (AFG-1183). De rol zoeken we hier op — alleen als de stand erom
+  // vraagt — zodat `gesprek-schakelaar.ts` zelf geen database nodig heeft.
+  const beheerder = gesprekStand() === 'beheerder' ? await isBeheerder(db, user.id) : false
+  if (!gesprekMagVoorAccount(beheerder)) return { kind: 'uit' }
+
   const { data: vraag } = await db
     .from('questions_new')
     .select('id, latex_body, answer, answer_alternatives, cluster_id')
@@ -71,7 +82,7 @@ export async function gesprekBeurtAction(
     .eq('id', vraag.cluster_id)
     .maybeSingle()
 
-  if (!gesprekMagBijSoort(cluster?.slug)) return { kind: 'uit' }
+  if (!gesprekMagBijSoort(cluster?.slug, beheerder)) return { kind: 'uit' }
   const onderwerp = onderwerpVoorSoort(cluster?.slug)
   if (!onderwerp) return { kind: 'uit' }
 

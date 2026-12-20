@@ -12,9 +12,11 @@ type Beurt = { rol: 'leerling' | 'bot'; tekst: string }
 
 /**
  * De hulpknop bij een fout antwoord (AFG-1165, bovenop de gesprekslaag van
- * AFG-1175). Staat `gesprekStand()` op `'uit'`, of heeft dit onderdeel geen
- * uitgeschreven inhoud (AFG-1163), dan geeft de server `{ kind: 'uit' }`
- * terug en laat deze component niets zien — geen knop, geen lege ruimte.
+ * AFG-1175). Mag dit account geen gesprek zien — de schakelaar staat op
+ * `'uit'`, of op `'beheerder'` en dit is een leerling (AFG-1183) — of heeft
+ * dit onderdeel geen uitgeschreven inhoud (AFG-1163), dan geeft de server
+ * `{ kind: 'uit' }` terug en laat deze component niets zien: geen knop, geen
+ * lege ruimte.
  *
  * De eerste beurt (de diagnosevraag) kost niets en wordt dus meteen
  * opgehaald, nog vóór de leerling op de knop klikt. Zo weet de component of
