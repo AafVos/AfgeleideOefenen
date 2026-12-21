@@ -254,27 +254,32 @@ Dit leest alleen; het verandert niets, lokaal noch in het echt:
 
 ```bash
 npx supabase login                      # eenmalig
-npx supabase config diff --project-ref <projectcode>
+npx supabase config diff --remote=<projectcode>
 ```
 
 De projectcode zijn de twintig letters uit `NEXT_PUBLIC_SUPABASE_URL`
 (`https://<projectcode>.supabase.co`), ook te zien in de adresbalk van het
 dashboard; hij staat ook in het blok zelf. Pak de code van de echte site, niet
 die van het ontwikkelproject — de CLI pakt het blok waarvan `project_id` bij
-`--project-ref` past, en vergelijkt zonder zo'n blok gewoon met de lokale
+`--remote=` past, en vergelijkt zonder zo'n blok gewoon met de lokale
 instellingen.
+
+`--remote=` heette tot CLI 2 `--project-ref`; dat vlaggetje bestaat sinds CLI 3
+niet meer. Kijkt er een agent mee (of draait het commando zonder terminal), dan
+schrijft de CLI het verschil als JSON op één regel. Wil je de leesbare lijst,
+zet er dan `--agent no` achter.
 
 ### Wegschrijven: alleen met de hand, en alleen door Aaf
 
 ```bash
-npx supabase config push --project-ref <projectcode>
+npx supabase config push --remote=<projectcode>
 ```
 
 Dit staat met opzet in **geen enkel** script, geen `npm run` en geen
 GitHub-controle. Draai het nooit blind, en lees eerst de uitkomst van
-`config diff`. Hij vraagt per instelling om bevestiging en laat zien wat er
-verandert; instellingen die het blok niet noemt, blijft hij af. Drie redenen om
-toch op te letten:
+`config diff`. Hij laat eerst zien wat er verandert en vraagt dan één keer om
+bevestiging; het antwoord staat standaard op nee. Instellingen die het blok niet
+noemt, blijft hij af. Drie redenen om toch op te letten:
 
 * **Een lijst die het blok wél noemt, vervangt hij in zijn geheel.** Staan er in
   het dashboard nu nog andere adressen bij *Redirect URLs* — bijvoorbeeld een
