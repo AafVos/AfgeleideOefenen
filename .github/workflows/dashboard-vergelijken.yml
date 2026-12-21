@@ -108,7 +108,12 @@ jobs:
 
           # --exit-code: 0 als alles gelijk is, 2 als er verschil is, 1 bij een
           # echte fout (sleutel verlopen, Supabase onbereikbaar).
-          uitvoer=$(npx supabase config diff --project-ref "$REF" --exit-code 2>&1)
+          #
+          # --remote= heette tot CLI 2 --project-ref; in CLI 3 bestaat dat
+          # vlaggetje niet meer. --agent no houdt de uitvoer leesbaar: zonder
+          # dat denkt de CLI dat er een agent meekijkt en schrijft hij één
+          # lange regel JSON, en daar heeft niemand in een melding iets aan.
+          uitvoer=$(npx supabase config diff --remote="$REF" --exit-code --agent no 2>&1)
           code=$?
 
           # Deze repo is openbaar, en dat geldt ook voor het logboek van deze
@@ -116,7 +121,21 @@ jobs:
           # SMTP-gebruikersnaam bevatten. Die halen we eruit voordat er iets
           # wordt opgeschreven; wie het verschil precies moet zien, draait
           # `npx supabase config diff` zelf.
-          uitvoer=$(printf '%s\n' "$uitvoer" | sed -E \
+          #
+          # CLI 3 schrijft het verschil als een kopregel met de naam van de
+          # instelling en daaronder `local:` en `remote:`, in plaats van
+          # `naam = waarde` zoals CLI 2. De waarde staat dus op een andere
+          # regel dan de naam; daarom onthoudt awk per kopregel of het om iets
+          # gevoeligs gaat en wist hij de twee regels eronder.
+          uitvoer=$(printf '%s\n' "$uitvoer" | awk '
+            /^[A-Za-z0-9_.]+ \[/ {
+              gevoelig = ($1 ~ /(^|\.)(pass|password|user|username|api_key|secret|token|key)$/)
+            }
+            gevoelig && /^[[:space:]]+(local|remote):/ {
+              sub(/:.*/, ": <weggelaten>")
+            }
+            { print }
+          ' | sed -E \
             -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<e-mailadres weggelaten>/g' \
             -e 's/^([[:space:]]*[+-]?[[:space:]]*(pass|password|user|username|api_key|secret|token|key)[[:space:]]*=).*/\1 <weggelaten>/')
 
