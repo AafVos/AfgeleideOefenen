@@ -23,11 +23,11 @@
     "postinstall": "node scripts/koppel-bouw.mjs"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.20",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "katex": "^0.19.1",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "next-intl": "^4.17.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -38,17 +38,17 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.2",
+    "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "supabase": "^2.122.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "vitest": "^4.1.12",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.176.0"
   },
   "overrides": {
     "undici": "^7.30.1",
@@ -56,8 +56,8 @@
       "undici": "^6.29.1"
     },
     "glob": "^14.0.3",
-    "minimatch": "^11.0.10",
-    "terser": "^5.51.3"
+    "minimatch": "^11.0.20",
+    "terser": "^5.51.4"
   },
   "packageManager": "npm@11.21.1"
 }
