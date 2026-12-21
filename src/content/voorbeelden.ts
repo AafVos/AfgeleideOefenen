@@ -192,6 +192,13 @@ export const VOORBEELDEN: readonly Voorbeeld[] = [
       "x-kwadraat-plus-3x",
       "een-gedeeld-door-x-kwadraat",
     ],
+    faqUitgebreid: true,
+    ookGezochtAls: [
+      "afgeleide x tot de 3",
+      "afgeleide x^3",
+      "afgeleide van x tot de macht 3",
+    ],
+    watIsZichtbaar: true,
     f: (x) => x ** 3,
     df: (x) => 3 * x * x,
     punten: [-2, 1, 2],
