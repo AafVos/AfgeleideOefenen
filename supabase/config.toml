@@ -240,8 +240,12 @@ web3 = 30
 # secret = ""
 
 [auth.email]
-# Allow/disallow new user signups via email to your project.
-enable_signup = true
+# Allow/disallow the email provider. When false, users can't sign up or sign in
+# with email (password, magic link or OTP).
+# Heette tot CLI 3 `enable_signup`; dezelfde schakelaar, alleen een betere naam
+# (hij ging altijd al over het hele inlogmiddel, niet alleen over aanmelden).
+# Alleen nieuwe aanmeldingen tegenhouden doe je met `enable_signup` onder [auth].
+enabled = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
@@ -315,8 +319,10 @@ content_path = "./supabase/email-templates/reset-password-nl.html"
 # content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
-# Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+# Allow/disallow the phone provider. When false, users can't sign up or sign in
+# with a phone number (password or SMS OTP). Zie [auth.email] hierboven: ook dit
+# heette tot CLI 3 `enable_signup`.
+enabled = false
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
